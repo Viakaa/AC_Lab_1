@@ -1,0 +1,13 @@
+diff --git a/src/health.ts b/src/health.ts
+index 84f7cf6..022468a 100644
+--- a/src/health.ts
++++ b/src/health.ts
+@@ -4,6 +4,7 @@ import { z } from 'zod';
+ export const HealthResponse = z.object({
+   status: z.literal('ok'),
+   timestamp: z.iso.datetime(),
++  version: z.string().min(1).optional(),
+ });
+ 
+ export type HealthResponse = z.infer<typeof HealthResponse>;
+\ No newline at end of file
