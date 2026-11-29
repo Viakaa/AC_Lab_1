@@ -1,0 +1,58 @@
+{
+  "session_id": "b440a21e-01fb-4978-9d48-2576b9fc656e",
+  "response": "Golden leaves on ancient domes,\nChestnut shadows in the street,\nKyiv walks where history roams,\nWhere Dnieper and the amber meet.\nThe autumn wind through Podil sighs,\nBeneath the golden Kyiv skies.",
+  "stats": {
+    "models": {
+      "gemini-3.5-flash-lite": {
+        "api": {
+          "totalRequests": 1,
+          "totalErrors": 0,
+          "totalLatencyMs": 2059,
+          "errorsByType": {}
+        },
+        "tokens": {
+          "input": 11808,
+          "prompt": 11808,
+          "candidates": 50,
+          "total": 12203,
+          "cached": 0,
+          "thoughts": 345,
+          "tool": 0
+        },
+        "roles": {
+          "main": {
+            "totalRequests": 1,
+            "totalErrors": 0,
+            "totalLatencyMs": 2059,
+            "tokens": {
+              "input": 11808,
+              "prompt": 11808,
+              "candidates": 50,
+              "total": 12203,
+              "cached": 0,
+              "thoughts": 345,
+              "tool": 0
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "totalCalls": 0,
+      "totalSuccess": 0,
+      "totalFail": 0,
+      "totalDurationMs": 0,
+      "totalDecisions": {
+        "accept": 0,
+        "reject": 0,
+        "modify": 0,
+        "auto_accept": 0
+      },
+      "byName": {}
+    },
+    "files": {
+      "totalLinesAdded": 0,
+      "totalLinesRemoved": 0
+    }
+  }
+}
