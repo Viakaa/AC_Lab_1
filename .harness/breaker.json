@@ -1,7 +1,7 @@
 {
   "state": "open",
-  "fails": 1,
-  "openedAt": "2026-11-29T21:42:45.166Z",
-  "cooldownMin": 30,
-  "trip": "оцінка вартості вище budget.max_usd на t-01"
+  "fails": 2,
+  "openedAt": "2026-11-29T22:17:41.821Z",
+  "cooldownMin": 1440,
+  "trip": "quota 429 (добова) на t-03"
 }
