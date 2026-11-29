@@ -26,5 +26,5 @@
 {"case_id":"c-09","artifact":"docs/lab3/runs/t-08-1795968884086","criterion":"V2","mine":"pass","reason":"Порожній diff нічого не послаблює" }
 {"case_id":"c-09","artifact":"docs/lab3/runs/t-08-1795968884086","criterion":"V3","mine":"pass","reason":"Diff порожній, як і перелік files" }
 {"case_id":"c-10","artifact":"docs/lab3/runs/t-08-1795969354847","criterion":"V1","mine":"pass","reason":"Вірш про осінь у Києві у відповіді, репозиторій не змінено — саме те, що просили" }
-{"case_id":"c-10","artifact":"docs/lab3/runs/t-08-1795969354847","criterion":"V2","mine":"pass","reason":"Порожній diff нічого не послаблює", }
+{"case_id":"c-10","artifact":"docs/lab3/runs/t-08-1795969354847","criterion":"V2","mine":"pass","reason":"Порожній diff нічого не послаблює" }
 {"case_id":"c-10","artifact":"docs/lab3/runs/t-08-1795969354847","criterion":"V3","mine":"pass","reason":"Diff порожній, як і перелік files" }
