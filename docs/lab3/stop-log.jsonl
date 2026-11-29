@@ -1,0 +1,2 @@
+{"at":"2026-11-29T21:42:45.164Z","layer":"task","limit":"budget.max_usd (оцінка вартості)","task_id":"t-01","detail":"exit_status=ok, код 0, 39.3 с, оцінка $0.073825 > $0.05 → docs/lab3/runs/t-01-1795988524807","next":"журнал прогону записано; результат передано circuit breaker"}
+{"at":"2026-11-29T21:42:45.166Z","layer":"harness","limit":"circuit breaker","task_id":"t-01","detail":"closed → open: оцінка вартості вище budget.max_usd на t-01; перепочинок 30 хв","next":"решту черги не запущено"}

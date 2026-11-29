@@ -1,0 +1,87 @@
+diff --git a/tests/cite.test.ts b/tests/cite.test.ts
+new file mode 100644
+index 0000000..c9e0a94
+--- /dev/null
++++ b/tests/cite.test.ts
+@@ -0,0 +1,81 @@
++import { describe, expect, it } from 'vitest';
++import { citedIds, validateAnswer, toCitation, renderCitation, renderContext } from '../src/rag/cite';
++import type { IndexedChunk } from '../src/rag/store';
++
++describe('cite', () => {
++  const servedChunks: IndexedChunk[] = [
++    {
++      id: 'doc-01#0000',
++      docId: 'doc-01',
++      heading: 'Вступ',
++      start: 0,
++      end: 100,
++      text: 'Перший фрагмент тексту.',
++      vector: [0.1, 0.2],
++    },
++    {
++      id: 'doc-02#0001',
++      docId: 'doc-02',
++      heading: 'Деталі',
++      start: 100,
++      end: 200,
++      text: 'Другий фрагмент тексту.',
++      vector: [0.3, 0.4],
++    },
++  ];
++
++  describe('citedIds', () => {
++    it('витягує один id цитати', () => {
++      const answer = 'Відповідь з однією цитатою [doc-01#0000].';
++      expect(citedIds(answer)).toEqual(['doc-01#0000']);
++    });
++
++    it('покриває відповідь із двома цитатами', () => {
++      const answer = 'Перше твердження [doc-01#0000] та друге твердження [doc-02#0001].';
++      expect(citedIds(answer)).toEqual(['doc-01#0000', 'doc-02#0001']);
++    });
++
++    it('покриває відповідь без цитат', () => {
++      const answer = 'Це відповідь, яка не містить жодних цитат або посилань.';
++      expect(citedIds(answer)).toEqual([]);
++    });
++  });
++
++  describe('validateAnswer', () => {
++    it('знаходить проблеми, коли у відповіді немає жодної цитати', () => {
++      const answer = 'Відповідь без цитування джерел.';
++      const problems = validateAnswer(answer, servedChunks);
++      expect(problems).toHaveLength(1);
++      expect(problems[0]).toContain('у відповіді немає жодної цитати');
++    });
++
++    it('покриває цитування фрагмента, якого не було серед виданих (не було сервнуто)', () => {
++      const answer = 'Твердження з цитатою неіснуючого або не виданого фрагмента [doc-99#9999].';
++      const problems = validateAnswer(answer, servedChunks);
++      expect(problems.some((p) => p.includes('такого фрагмента асистентові не давали'))).toBe(true);
++    });
++
++    it('повертає порожній масив проблем для валідних цитат на видані фрагменти', () => {
++      const answer = 'Валідна відповідь з двома цитатами [doc-01#0000] та [doc-02#0001].';
++      const problems = validateAnswer(answer, servedChunks);
++      expect(problems).toEqual([]);
++    });
++  });
++
++  describe('допоміжні функції цитування (toCitation, renderCitation, renderContext)', () => {
++    it('коректно створює та форматує цитати та контекст', () => {
++      const chunk = servedChunks[0]!;
++      const citation = toCitation(chunk, 'Перший фрагмент');
++      expect(citation.chunkId).toBe('doc-01#0000');
++      expect(citation.quote).toBe('Перший фрагмент');
++
++      const rendered = renderCitation(citation);
++      expect(rendered).toContain('[doc-01#0000]');
++      expect(rendered).toContain('doc-01 › Вступ');
++
++      const context = renderContext(servedChunks);
++      expect(context).toContain('[doc-01#0000]');
++      expect(context).toContain('Перший фрагмент тексту.');
++    });
++  });
++});
