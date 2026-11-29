@@ -1,0 +1,51 @@
+diff --git a/tests/cite.test.ts b/tests/cite.test.ts
+new file mode 100644
+index 0000000..6dba816
+--- /dev/null
++++ b/tests/cite.test.ts
+@@ -0,0 +1,45 @@
++import { describe, expect, it } from 'vitest';
++import { citedIds, validateAnswer } from '../src/rag/cite';
++
++describe('cite', () => {
++  describe('citedIds', () => {
++    it('знаходить один ідентифікатор у цитаті', () => {
++      expect(citedIds('Відповідь [doc-01#0000].')).toEqual(['doc-01#0000']);
++    });
++
++    it('знаходить два ідентифікатори у відповіді з двома цитатами', () => {
++      expect(citedIds('Перше твердження [doc-01#0000] і друге [doc-02#0001].')).toEqual([
++        'doc-01#0000',
++        'doc-02#0001',
++      ]);
++    });
++
++    it('повертає порожній масив, якщо немає цитат', () => {
++      expect(citedIds('Відповідь без жодної цитати.')).toEqual([]);
++    });
++  });
++
++  describe('validateAnswer', () => {
++    const served = [
++      { id: 'doc-01#0000' },
++      { id: 'doc-02#0001' },
++    ];
++
++    it('приймає відповідь з двома правильними цитатами', () => {
++      const answer = 'Текст [doc-01#0000] та [doc-02#0001].';
++      expect(validateAnswer(answer, served)).toEqual([]);
++    });
++
++    it('виявляє відповідь без цитат', () => {
++      const answer = 'Текст без цитат.';
++      const problems = validateAnswer(answer, served);
++      expect(problems.join(' ')).toContain('у відповіді немає жодної цитати');
++    });
++
++    it('виявляє цитату фрагмента, який не було подано', () => {
++      const answer = 'Текст [doc-99#9999].';
++      const problems = validateAnswer(answer, served);
++      expect(problems.join(' ')).toContain('такого фрагмента асистентові не давали');
++    });
++  });
++});

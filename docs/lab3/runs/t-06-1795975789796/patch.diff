@@ -1,0 +1,36 @@
+diff --git a/tests/bm25.test.ts b/tests/bm25.test.ts
+new file mode 100644
+index 0000000..e7fbe6c
+--- /dev/null
++++ b/tests/bm25.test.ts
+@@ -0,0 +1,30 @@
++import { describe, expect, it } from 'vitest';
++
++import { buildBm25, searchBm25 } from '../src/rag/bm25';
++
++describe('bm25 search and build', () => {
++  it('a document containing the query term must rank above a document without it', () => {
++    const docs = [
++      { id: 'doc-1', text: 'This document is about database management systems and sql.' },
++      { id: 'doc-2', text: 'This document is specifically about typescript programming and algorithms.' },
++    ];
++    const index = buildBm25(docs);
++    const results = searchBm25(index, 'typescript');
++
++    expect(results.length).toBeGreaterThan(0);
++    expect(results[0]?.id).toBe('doc-2');
++  });
++
++  it('topK must limit the number of results', () => {
++    const docs = [
++      { id: 'doc-1', text: 'testing framework vitest unit tests' },
++      { id: 'doc-2', text: 'testing library vitest integration tests' },
++      { id: 'doc-3', text: 'testing runner vitest e2e tests' },
++      { id: 'doc-4', text: 'testing suite vitest performance tests' },
++    ];
++    const index = buildBm25(docs);
++    const results = searchBm25(index, 'vitest', 2);
++
++    expect(results.length).toBe(2);
++  });
++});
