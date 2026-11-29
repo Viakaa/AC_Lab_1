@@ -9,10 +9,10 @@
  * Модель — змінна HARNESS_MODEL (id з `gemini --list-models`), типово gemini-3.5-flash.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { geminiEntry, geminiRunner, runTask, type Task } from './run-task';
+import { geminiEntry, geminiRunner, runTask, type RunRecord, type Task } from './run-task';
 
 const args = process.argv.slice(2);
 const idAt = args.indexOf('--id');
@@ -64,6 +64,9 @@ for (const task of tasks) {
     const keep = join('docs', 'lab3', 'runs', `${task.id}-${stamp}`);
     mkdirSync(keep, { recursive: true });
     cpSync(rec.artifact_dir, keep, { recursive: true });
+    // Журнал у копії має вказувати на саму копію: саме вона йде в репозиторій як доказ.
+    const kept: RunRecord = { ...rec, artifact_dir: keep.replaceAll('\\', '/') };
+    writeFileSync(join(keep, 'run.json'), `${JSON.stringify(kept, null, 2)}\n`, 'utf8');
 
     // зміни агента — на його гілку (git add -A уже зробив виконавець)
     const changed = git(['diff', '--cached', '--name-only'], tree).trim() !== '';

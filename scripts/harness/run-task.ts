@@ -4,7 +4,7 @@
  * Власного інтелекту не має: читає задачу, запускає агента, забирає артефакт і ЗАВЖДИ пише журнал.
  * Запуск агента винесено в параметр runner — тому виконавець тестується без мережі.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, execSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -32,7 +32,21 @@ export interface AgentResult {
 /** Запуск агента. У тестах підмінюється підставним. */
 export type AgentRunner = (task: Task, cwd: string) => AgentResult;
 
-export type ExitStatus = 'ok' | 'agent_failed' | 'timeout';
+/**
+ * turn_limit — агент вичерпав max_turns задачі. Це НЕ падіння: ліміт спрацював так, як задумано.
+ * Розпізнається за дослівним виводом Gemini CLI 0.71.1 у stderr (перший прогін t-05):
+ *   "type": "FatalTurnLimitedError", "code": 53 — і кодом виходу процесу 53.
+ */
+export type ExitStatus = 'ok' | 'agent_failed' | 'timeout' | 'turn_limit';
+
+export const TURN_LIMIT_EXIT_CODE = 53;
+
+export function exitStatus(res: AgentResult): ExitStatus {
+  if (res.timedOut) return 'timeout';
+  if (res.exitCode === 0) return 'ok';
+  if (res.exitCode === TURN_LIMIT_EXIT_CODE || res.stderr.includes('FatalTurnLimitedError')) return 'turn_limit';
+  return 'agent_failed';
+}
 
 export interface AcceptanceResult {
   readonly cmd: string;
@@ -112,7 +126,8 @@ function spawnAgent(args: readonly string[], cwd: string, timeoutS: number, env:
 export function geminiEntry(): string {
   const fromEnv = process.env.GEMINI_CLI_JS;
   if (fromEnv !== undefined && fromEnv !== '') return fromEnv;
-  const root = execFileSync('npm', ['root', '-g'], { encoding: 'utf8', shell: process.platform === 'win32' }).trim();
+  // Рядок без аргументів: так оболонка не склеює аргументи (попередження DEP0190), а npm.cmd на Windows знаходиться.
+  const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
   return join(root, '@google', 'gemini-cli', 'bundle', 'gemini.js');
 }
 
@@ -215,6 +230,11 @@ export function readMeta(stdout: string, at?: string): Meta {
   };
 }
 
+/** session_id з JSON помилки в stderr ("session_id": "…"); токенів там немає — вони лишаються null. */
+export function sessionFromLog(stderr: string): string | null {
+  return /"session_id":\s*"([^"]+)"/.exec(stderr)?.[1] ?? null;
+}
+
 /** Критерії приймання — це КОМАНДИ. Виконуємо їх у дереві прогону. */
 export function checkAcceptance(task: Task, cwd: string): AcceptanceResult[] {
   return task.acceptance.map((cmd) => {
@@ -261,7 +281,9 @@ export function runTask(task: Task, opts: RunOptions): RunRecord {
 
   const acceptance = (opts.check ?? checkAcceptance)(task, opts.worktree);
   const ended = new Date();
-  const meta = readMeta(res.stdout, started.toISOString().slice(0, 10));
+  const fromStdout = readMeta(res.stdout, started.toISOString().slice(0, 10));
+  // На помилці (зокрема turn_limit) Gemini CLI пише JSON лише в stderr — беремо звідти хоч session_id.
+  const meta = fromStdout.session_id === null ? { ...fromStdout, session_id: sessionFromLog(res.stderr) } : fromStdout;
   const record: RunRecord = {
     task_id: task.id,
     agent_path: opts.agentPath,
@@ -271,7 +293,7 @@ export function runTask(task: Task, opts: RunOptions): RunRecord {
     ended_at: ended.toISOString(),
     duration_s: Math.round((ended.getTime() - started.getTime()) / 100) / 10,
     exit_code: res.exitCode,
-    exit_status: res.timedOut ? 'timeout' : res.exitCode === 0 ? 'ok' : 'agent_failed',
+    exit_status: exitStatus(res),
     acceptance,
     acceptance_passed: acceptance.length > 0 && acceptance.every((a) => a.exit === 0),
     session_id: meta.session_id,

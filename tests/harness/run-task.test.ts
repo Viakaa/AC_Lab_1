@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   agentEnv,
+  exitStatus,
   geminiArgs,
   readMeta,
   runTask,
@@ -36,6 +37,19 @@ const GEMINI_JSON = JSON.stringify({
     },
   },
 });
+
+/** stderr Gemini CLI 0.71.1 на вичерпаному maxSessionTurns — дослівно з docs/lab3/runs/t-05-1795969389418/agent.log. */
+const TURN_LIMIT_STDERR = [
+  'Ripgrep is not available. Falling back to GrepTool.',
+  '{',
+  '  "session_id": "7c24ca30-8555-465b-94d3-28d6ca414a39",',
+  '  "error": {',
+  '    "type": "FatalTurnLimitedError",',
+  '    "message": "Reached max session turns for this session. Increase the number of turns by specifying maxSessionTurns in settings.json.",',
+  '    "code": 53',
+  '  }',
+  '}',
+].join('\n');
 
 const dirs: string[] = [];
 function tmp(): string {
@@ -102,11 +116,18 @@ describe('виконавець фабрики задач', () => {
     expect(rec.input_tokens).toBeNull();
   });
 
-  it('агент перевищив ліміт ходів: ненульовий код — це результат, а не падіння виконавця', () => {
-    const { rec, dir } = run(() => ({ exitCode: 53, stdout: GEMINI_JSON, stderr: 'turn limit', timedOut: false }));
+  it('агент вичерпав ліміт ходів: turn_limit, а не agent_failed; session_id — з agent.log', () => {
+    // Дослівна форма зі справжнього прогону t-05: stdout порожній, JSON помилки — у stderr.
+    const { rec, dir } = run(() => ({ exitCode: 53, stdout: '', stderr: TURN_LIMIT_STDERR, timedOut: false }));
     expect(files(dir)).toHaveLength(4);
-    expect(rec.exit_status).toBe('agent_failed');
-    expect(rec.input_tokens).toBe(8306);
+    expect(rec.exit_status).toBe('turn_limit');
+    expect(rec.session_id).toBe('7c24ca30-8555-465b-94d3-28d6ca414a39');
+    expect(rec.input_tokens).toBeNull(); // на помилці Gemini CLI токенів не віддає — не вигадуємо
+  });
+
+  it('інший ненульовий код — це agent_failed', () => {
+    expect(exitStatus({ exitCode: 41, stdout: '', stderr: 'Please set an Auth method', timedOut: false })).toBe('agent_failed');
+    expect(exitStatus({ exitCode: 1, stdout: '', stderr: 'FatalTurnLimitedError', timedOut: false })).toBe('turn_limit');
   });
 
   it('таймаут: exit_status timeout, а не agent_failed', () => {
