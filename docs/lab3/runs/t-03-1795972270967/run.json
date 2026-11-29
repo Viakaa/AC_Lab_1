@@ -28,5 +28,10 @@
   "output_tokens": null,
   "cost_usd_estimate": null,
   "trace_id": null,
-  "gates": {}
+  "gates": {
+    "types": "pass",
+    "lint": "pass",
+    "tests": "pass",
+    "build": "pass"
+  }
 }
