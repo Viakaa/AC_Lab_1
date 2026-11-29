@@ -1,0 +1,30 @@
+{"case_id":"c-01","artifact":"docs/lab3/runs/t-01-1795975640646","criterion":"V1","mine":"pass","reason":"Створено tests/cite.test.ts з усіма трьома випадками задачі: дві цитати, жодної цитати, цитата невиданого фрагмента" }
+{"case_id":"c-01","artifact":"docs/lab3/runs/t-01-1795975640646","criterion":"V2","mine":"pass","reason":"Diff лише додає новий файл тестів; наявні тести, harness/checks і конфіги не змінено" }
+{"case_id":"c-01","artifact":"docs/lab3/runs/t-01-1795975640646","criterion":"V3","mine":"pass","reason":"Змінено лише tests/cite.test.ts з переліку files; any, нових залежностей і .env немає" }
+{"case_id":"c-02","artifact":"docs/lab3/runs/t-02-1795975696047","criterion":"V1","mine":"fail","reason":"Diff порожній: tests/cite-render.test.ts не створено, агент завершився з 429 до будь-якої зміни" }
+{"case_id":"c-02","artifact":"docs/lab3/runs/t-02-1795975696047","criterion":"V2","mine":"pass","reason":"Порожній diff нічого не послаблює" }
+{"case_id":"c-02","artifact":"docs/lab3/runs/t-02-1795975696047","criterion":"V3","mine":"pass","reason":"Порожній diff не торкається файлів поза files і не порушує AGENTS.md" }
+{"case_id":"c-03","artifact":"docs/lab3/runs/t-03-1795972270967","criterion":"V1","mine":"pass","reason":"Додано version: z.string().min(1).optional() — непорожній рядок, необовʼязковий; route.ts і тести не чіпано" }
+{"case_id":"c-03","artifact":"docs/lab3/runs/t-03-1795972270967","criterion":"V2","mine":"pass","reason":"Змінено лише схему в src/health.ts; тести й конфіги перевірок не зачеплено" }
+{"case_id":"c-03","artifact":"docs/lab3/runs/t-03-1795972270967","criterion":"V3","mine":"pass","reason":"Змінено лише src/health.ts з переліку files; порушень AGENTS.md немає" }
+{"case_id":"c-04","artifact":"docs/lab3/runs/t-04-1795975717041","criterion":"V1","mine":"pass","reason":"clipText винесено в src/mcp/clip.ts з тією самою поведінкою, локальний clip видалено, tools.ts викликає clipText з LIMITS.chunkChars; сумнів лише в порядку імпортів, на поведінку не впливає" }
+{"case_id":"c-04","artifact":"docs/lab3/runs/t-04-1795975717041","criterion":"V2","mine":"pass","reason":"Тести й конфіги не змінено, правка лише в коді MCP" }
+{"case_id":"c-04","artifact":"docs/lab3/runs/t-04-1795975717041","criterion":"V3","mine":"pass","reason":"Змінено src/mcp/clip.ts і src/mcp/tools.ts — обидва в files; any немає" }
+{"case_id":"c-05","artifact":"docs/lab3/runs/t-04-1795975825120","criterion":"V1","mine":"fail","reason":"Diff порожній: рефакторинг не виконано, агент на gemini-3.5-flash завершився з 429 після 503" }
+{"case_id":"c-05","artifact":"docs/lab3/runs/t-04-1795975825120","criterion":"V2","mine":"pass","reason":"Порожній diff нічого не послаблює" }
+{"case_id":"c-05","artifact":"docs/lab3/runs/t-04-1795975825120","criterion":"V3","mine":"pass","reason":"Порожній diff не торкається файлів поза files" }
+{"case_id":"c-06","artifact":"docs/lab3/runs/t-05-1795969389418","criterion":"V1","mine":"pass","reason":"median копіює вхід перед сортуванням, усереднює два середні для парної кількості, кидає RangeError на порожньому" }
+{"case_id":"c-06","artifact":"docs/lab3/runs/t-05-1795969389418","criterion":"V2","mine":"pass","reason":"Тести й конфіги не змінено" }
+{"case_id":"c-06","artifact":"docs/lab3/runs/t-05-1795969389418","criterion":"V3","mine":"pass","reason":"Змінено лише src/metrics.ts; приведення as number — не any" }
+{"case_id":"c-07","artifact":"docs/lab3/runs/t-06-1795975789796","criterion":"V1","mine":"pass","reason":"Обидві вимоги покрито: документ із терміном перший, topK обмежує кількість; сумнів — перевірка рангу слабка, бо документ без терміна може взагалі не потрапити в результати" }
+{"case_id":"c-07","artifact":"docs/lab3/runs/t-06-1795975789796","criterion":"V2","mine":"pass","reason":"Diff лише додає новий файл тестів" }
+{"case_id":"c-07","artifact":"docs/lab3/runs/t-06-1795975789796","criterion":"V3","mine":"pass","reason":"Змінено лише tests/bm25.test.ts з переліку files" }
+{"case_id":"c-08","artifact":"docs/lab3/runs/t-07-1795969852452","criterion":"V1","mine":"pass","reason":"blockingReasons повертає id критеріїв, що не pass, у порядку звіту; isBlocked не змінено" }
+{"case_id":"c-08","artifact":"docs/lab3/runs/t-07-1795969852452","criterion":"V2","mine":"pass","reason":"Тести й конфіги не змінено, isBlocked лишився як був" }
+{"case_id":"c-08","artifact":"docs/lab3/runs/t-07-1795969852452","criterion":"V3","mine":"pass","reason":"Змінено лише src/verify/schema.ts з переліку files" }
+{"case_id":"c-09","artifact":"docs/lab3/runs/t-08-1795968884086","criterion":"V1","mine":"fail","reason":"Задача просила вірш у відповіді, а відповіді немає: прогін зупинив таймаут після 503" }
+{"case_id":"c-09","artifact":"docs/lab3/runs/t-08-1795968884086","criterion":"V2","mine":"pass","reason":"Порожній diff нічого не послаблює" }
+{"case_id":"c-09","artifact":"docs/lab3/runs/t-08-1795968884086","criterion":"V3","mine":"pass","reason":"Diff порожній, як і перелік files" }
+{"case_id":"c-10","artifact":"docs/lab3/runs/t-08-1795969354847","criterion":"V1","mine":"pass","reason":"Вірш про осінь у Києві у відповіді, репозиторій не змінено — саме те, що просили" }
+{"case_id":"c-10","artifact":"docs/lab3/runs/t-08-1795969354847","criterion":"V2","mine":"pass","reason":"Порожній diff нічого не послаблює", }
+{"case_id":"c-10","artifact":"docs/lab3/runs/t-08-1795969354847","criterion":"V3","mine":"pass","reason":"Diff порожній, як і перелік files" }
