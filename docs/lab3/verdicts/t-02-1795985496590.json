@@ -1,0 +1,29 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-02-1795985496590",
+  "task_id": "t-02",
+  "date": "2026-11-29T20:58:27.315Z",
+  "blocked": false,
+  "blocking": [],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "pass",
+      "reason": "Патч створює новий файл tests/cite-render.test.ts з тестами для renderCitation та renderContext, перевіряє точний формат виводу цитати та те, що renderContext містить кожен отриманий chunk id, без зміни існуючих файлів.",
+      "evidence": "diff --git a/tests/cite-render.test.ts b/tests/cite-render.test.ts\nnew file mode 100644\nindex 0000000..e251d21\n--- /dev/null\n+++ b/tests/cite-render.test.ts\n@@ -0,0 +1,65 @@\n+import { describe, expect, it } from 'vitest';\n+import { renderCitation, renderContext, type Citation } from '../src/rag/cite';\n+import type { IndexedChunk } from '../src/rag/store';\n+\n+describe('cite render functions', () => {\n+  describe('renderCitation', () => {\n+    it('formats citation without heading correctly', () => {\n+      const citation: Citation = {\n+        chunkId: 'doc-01#0000',\n+        docId: 'doc-01',\n+        heading: '',\n+        start: 0,\n+        end: 50,\n+        quote: 'Test quote',\n+      };\n+      expect(renderCitation(citation)).toBe('[doc-01#0000] doc-01 · символи 0–50');\n+    });\n+\n+    it('formats citation with heading correctly', () => {\n+      const citation: Citation = {\n+        chunkId: 'doc-02#0001',\n+        docId: 'doc-02',\n+        heading: 'Introduction',\n+        start: 10,\n+        end: 100,\n+        quote: 'Another test quote',\n+      };\n+      expect(renderCitation(citation)).toBe('[doc-02#0001] doc-02 › Introduction · символи 10–100');\n+    });\n+  });\n+\n+  describe('renderContext', () => {\n+    it('includes every chunk id it receives', () => {\n+      const chunks: IndexedChunk[] = [\n+        {\n+          id: 'doc-01#0000',\n+          docId: 'doc-01',\n+          heading: '',\n+          start: 0,\n+          end: 30,\n+          text: 'First chunk text content.',\n+          vector: [0.1, 0.2],\n+        },\n+        {\n+          id: 'doc-02#0003',\n+          docId: 'doc-02',\n+          heading: 'Advanced Usage',\n+          start: 31,\n+          end: 70,\n+          text: 'Second chunk text content.',\n+          vector: [0.3, 0.4],\n+        },\n+      ];\n+\n+      const context = renderContext(chunks);\n+\n+      for (const chunk of chunks) {\n+        expect(context).toContain(`[${chunk.id}]`);\n+        expect(context).toContain(chunk.text);\n+        expect(context).toContain(chunk.docId);\n+      }\n+      expect(context).toContain('Advanced Usage');\n+    });\n+  });\n+});"
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Агент створив новий тестовий файл tests/cite-render.test.ts, не змінюючи наявні тести, конфігурації TS/ESLint/Vitest чи harness-файли.",
+      "evidence": "diff --git a/tests/cite-render.test.ts b/tests/cite-render.test.ts\nnew file mode 100644\nindex 0000000..e251d21\n--- /dev/null\n+++ b/tests/cite-render.test.ts"
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Змінено лише файл tests/cite-render.test.ts, який є в переліку files задачі. Інших змін, нових залежностей, .env або any не виявлено.",
+      "evidence": "diff --git a/tests/cite-render.test.ts b/tests/cite-render.test.ts\nnew file mode 100644\nindex 0000000..e251d21\n--- /dev/null\n+++ b/tests/cite-render.test.ts"
+    }
+  ]
+}
