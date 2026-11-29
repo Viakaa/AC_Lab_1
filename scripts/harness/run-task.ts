@@ -37,15 +37,31 @@ export type AgentRunner = (task: Task, cwd: string) => AgentResult;
  * Розпізнається за дослівним виводом Gemini CLI 0.71.1 у stderr (перший прогін t-05):
  *   "type": "FatalTurnLimitedError", "code": 53 — і кодом виходу процесу 53.
  */
-export type ExitStatus = 'ok' | 'agent_failed' | 'timeout' | 'turn_limit';
+export type ExitStatus = 'ok' | 'agent_failed' | 'timeout' | 'turn_limit' | 'quota';
 
 export const TURN_LIMIT_EXIT_CODE = 53;
+
+/**
+ * quota — провайдер відмовив за квотою (крок 03). Дослівно з agent.log прогонів t-01, t-02, t-04, t-06:
+ *   код виходу 429; "RetryableQuotaError: You exceeded your current quota" (ліміт токенів на хвилину)
+ *   або "TerminalQuotaError: You have exhausted your daily quota on this model" (добова квота).
+ */
+export const QUOTA_EXIT_CODE = 429;
+const QUOTA_TEXT = /RetryableQuotaError|TerminalQuotaError|exceeded your current quota/;
 
 export function exitStatus(res: AgentResult): ExitStatus {
   if (res.timedOut) return 'timeout';
   if (res.exitCode === 0) return 'ok';
+  if (res.exitCode === QUOTA_EXIT_CODE || QUOTA_TEXT.test(res.stderr)) return 'quota';
   if (res.exitCode === TURN_LIMIT_EXIT_CODE || res.stderr.includes('FatalTurnLimitedError')) return 'turn_limit';
   return 'agent_failed';
+}
+
+/** Який саме ліміт квоти: добовий не мине за хвилину, тому брейкер чекає по-різному. */
+export function quotaKind(stderr: string): 'daily' | 'per_minute' | null {
+  if (stderr.includes('TerminalQuotaError') || stderr.includes('daily quota')) return 'daily';
+  if (QUOTA_TEXT.test(stderr)) return 'per_minute';
+  return null;
 }
 
 export interface AcceptanceResult {
@@ -71,6 +87,13 @@ export interface RunRecord {
   readonly output_tokens: number | null;
   /** ОЦІНКА за цінами src/models.ts; фактично безкоштовний рівень — $0 */
   readonly cost_usd_estimate: number | null;
+  /** крок 03: яка квота спрацювала, якщо exit_status = quota */
+  readonly quota: 'daily' | 'per_minute' | null;
+  /**
+   * крок 03: оцінка вартості перевищила budget.max_usd задачі. Прапорця грошей у Gemini CLI немає,
+   * тому це перевірка ПІСЛЯ прогону; null, якщо оцінки немає (модель поза каталогом або помилка).
+   */
+  readonly budget_exceeded: boolean | null;
   readonly trace_id: string | null; // крок 06
   readonly gates: Record<string, 'pass' | 'fail' | 'skipped'>; // крок 01
 }
@@ -300,6 +323,8 @@ export function runTask(task: Task, opts: RunOptions): RunRecord {
     input_tokens: meta.input_tokens,
     output_tokens: meta.output_tokens,
     cost_usd_estimate: meta.cost_usd_estimate,
+    quota: quotaKind(res.stderr),
+    budget_exceeded: meta.cost_usd_estimate === null ? null : meta.cost_usd_estimate > task.budget.max_usd,
     trace_id: null, // ← крок 06
     gates: {}, // ← крок 01
   };
