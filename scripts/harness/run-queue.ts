@@ -68,9 +68,11 @@ for (const task of tasks) {
     const kept: RunRecord = { ...rec, artifact_dir: keep.replaceAll('\\', '/') };
     writeFileSync(join(keep, 'run.json'), `${JSON.stringify(kept, null, 2)}\n`, 'utf8');
 
-    // зміни агента — на його гілку (git add -A уже зробив виконавець)
-    const changed = git(['diff', '--cached', '--name-only'], tree).trim() !== '';
-    if (changed) git(['commit', '-m', `harness: ${task.id}`], tree);
+    // На гілку агента йдуть його зміни І той самий артефакт: брами кроку 01 у CI
+    // знаходять run.json за назвою гілки й дописують у нього поле gates.
+    cpSync(keep, join(tree, keep), { recursive: true });
+    git(['add', '-A'], tree);
+    git(['commit', '-m', `harness: ${task.id}`], tree);
     if (push) git(['push', '-u', 'origin', branch], tree);
 
     console.log(`${task.id}: ${rec.exit_status} (код ${rec.exit_code}), acceptance ${rec.acceptance_passed ? 'pass' : 'fail'}, ${rec.duration_s} с → ${keep}`);

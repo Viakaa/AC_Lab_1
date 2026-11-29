@@ -1,0 +1,146 @@
+# Ланцюг детермінованих брам (Лабораторна 3, крок 01): types → lint → tests → build → record.
+# Найдешевша й найвизначеніша перевірка — першою: поки types червоні, решту не запускають.
+# Версії дій звірено з релізами 2026-11-29: checkout v7.0.1, setup-node v7.1.0,
+# upload-artifact v7.0.2, download-artifact v8.0.2 (мажор download навмисно інший).
+name: gates
+
+on:
+  push:
+  pull_request:
+
+# новий push у ту саму гілку скасовує попередній прогін
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # без цього діє типове значення 360 хвилин
+    outputs:
+      verdict: ${{ steps.g.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: g
+        run: |
+          npm run typecheck
+          echo "verdict=pass" >> "$GITHUB_OUTPUT"
+
+  lint:
+    needs: types # типи зелені — тільки тоді лінт
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      verdict: ${{ steps.g.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: g
+        run: |
+          npm run lint
+          echo "verdict=pass" >> "$GITHUB_OUTPUT"
+
+  tests:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      verdict: ${{ steps.g.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: g
+        run: |
+          npm test -- --reporter=default --reporter=junit --outputFile.junit=test-report/junit.xml
+          echo "verdict=pass" >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-tests
+          path: |
+            docs/lab3/runs/**
+            test-report/**
+          if-no-files-found: ignore
+
+  build:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      verdict: ${{ steps.g.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: g
+        run: |
+          npm run build
+          echo "verdict=pass" >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-build
+          # Next.js збирає в .next/, а не в dist/; беремо лише маніфести — доказ, що збірка відбулась
+          path: |
+            .next/BUILD_ID
+            .next/build-manifest.json
+            .next/app-path-routes-manifest.json
+          if-no-files-found: ignore
+
+  record:
+    # Складається й на червоному прогоні. needs бачить ЛИШЕ прямі залежності,
+    # тому тут перелічені всі чотири брами, а не одна остання.
+    needs: [types, lint, tests, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8 # інший мажор, ніж в upload
+        # на червоних types артефактів ще немає — це не причина валити свідка
+        continue-on-error: true
+        with:
+          path: incoming
+          merge-multiple: true
+      - name: Вердикти брам у журнал прогону
+        env:
+          # result — факт (видно й на впалій брамі); verdict — підтвердження, що крок дійшов до кінця
+          R_TYPES: ${{ needs.types.result }}
+          R_LINT: ${{ needs.lint.result }}
+          R_TESTS: ${{ needs.tests.result }}
+          R_BUILD: ${{ needs.build.result }}
+          V_TYPES: ${{ needs.types.outputs.verdict }}
+          V_LINT: ${{ needs.lint.outputs.verdict }}
+          V_TESTS: ${{ needs.tests.outputs.verdict }}
+          V_BUILD: ${{ needs.build.outputs.verdict }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REF: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          node scripts/harness/record-gates.mjs \
+            --types "$R_TYPES" --lint "$R_LINT" --tests "$R_TESTS" --build "$R_BUILD" \
+            --v-types "$V_TYPES" --v-lint "$V_LINT" --v-tests "$V_TESTS" --v-build "$V_BUILD" \
+            --run-url "$RUN_URL" --ref "$REF" --sha "$SHA"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gate-record
+          path: gate-record/
