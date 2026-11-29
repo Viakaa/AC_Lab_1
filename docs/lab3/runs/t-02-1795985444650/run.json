@@ -1,0 +1,32 @@
+{
+  "task_id": "t-02",
+  "agent_path": "gemini-cli gemini-3.5-flash",
+  "model": null,
+  "artifact_dir": "docs/lab3/runs/t-02-1795985444650",
+  "started_at": "2026-11-29T20:50:45.726Z",
+  "ended_at": "2026-11-29T20:50:59.559Z",
+  "duration_s": 13.8,
+  "exit_code": 429,
+  "exit_status": "agent_failed",
+  "acceptance": [
+    {
+      "cmd": "npx vitest run tests/cite-render.test.ts",
+      "exit": 1
+    },
+    {
+      "cmd": "npm run typecheck",
+      "exit": 0
+    },
+    {
+      "cmd": "npm run lint",
+      "exit": 0
+    }
+  ],
+  "acceptance_passed": false,
+  "session_id": "e09a899e-5327-40ce-b7b7-81761bed88ab",
+  "input_tokens": null,
+  "output_tokens": null,
+  "cost_usd_estimate": null,
+  "trace_id": null,
+  "gates": {}
+}
