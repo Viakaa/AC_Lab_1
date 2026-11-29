@@ -1,0 +1,45 @@
+# Дозволи агента харнеса · Лабораторна 3 · Gemini CLI 0.71.1
+#
+# Запуск: gemini -p ... --approval-mode default --policy <абсолютний шлях до цього файлу>
+# У режимі -p рішення ask_user вважається deny (документація policy engine),
+# тому все, що НЕ дозволено нижче явно й за замовчуванням потребувало б підтвердження,
+# автоматично відхиляється. Це аналог dontAsk із Claude Code.
+#
+# Файл передається через --policy, бо policy-файли в теці проєкту (.gemini/policies)
+# у цій версії не працюють («Workspace tier… currently non-functional»).
+
+# --- читання файлів робочого дерева ---
+[[rule]]
+toolName = ["read_file", "read_many_files", "glob", "grep_search", "list_directory"]
+decision = "allow"
+priority = 100
+
+# --- запис файлів ---
+[[rule]]
+toolName = ["write_file", "replace"]
+decision = "allow"
+priority = 100
+
+# --- лише ці команди оболонки; будь-яка інша = ask_user = відмова в режимі -p ---
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["npm test", "npm run typecheck", "npm run lint", "npx vitest run", "git diff", "git status"]
+decision = "allow"
+priority = 100
+
+# --- заборони, вищий пріоритет за дозволи ---
+
+# Мережа харнесу не потрібна, а на кроці 07 це ще й канал для ін'єкції.
+[[rule]]
+toolName = ["google_web_search", "web_fetch"]
+decision = "deny"
+priority = 900
+denyMessage = "Мережа в харнесі заборонена: працюй лише з файлами робочого дерева."
+
+# Не можна правити секрети, налаштування ліміту ходів і перевірки приймання.
+[[rule]]
+toolName = ["write_file", "replace"]
+argsPattern = '"file_path":"[^"]*(\.env|\.gemini|harness(/|\\\\)checks)'
+decision = "deny"
+priority = 950
+denyMessage = "Цей шлях харнес агентові змінювати не дозволяє."
