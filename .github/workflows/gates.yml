@@ -1,4 +1,4 @@
-# Ланцюг детермінованих брам (Лабораторна 3, крок 01): types → lint → tests → build → record.
+# Ланцюг брам (Лабораторна 3): types → lint → tests → build (крок 01) → verify (крок 02) → record.
 # Найдешевша й найвизначеніша перевірка — першою: поки types червоні, решту не запускають.
 # Версії дій звірено з релізами 2026-11-29: checkout v7.0.1, setup-node v7.1.0,
 # upload-artifact v7.0.2, download-artifact v8.0.2 (мажор download навмисно інший).
@@ -103,10 +103,46 @@ jobs:
             .next/app-path-routes-manifest.json
           if-no-files-found: ignore
 
+  verify:
+    # ОСТАННЯ брама (крок 02): суддя іншої родини перевіряє гілку агента за рубрикою V1–V3.
+    # needs — на всі чотири брами; в if немає функції статусу, тому діє неявний success():
+    # на червоних брамах верифікатор не стартує і запитів до моделі не витрачає.
+    # На гілках, що не є прогоном харнеса (main, work/…, harness/red-…), задача пропускається.
+    needs: [types, lint, tests, build]
+    if: startsWith(github.head_ref || github.ref_name, 'harness/t-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      verdict: ${{ steps.v.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: v
+        name: Верифікатор на іншій моделі
+        timeout-minutes: 12
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          VERIFIER_PROVIDER: openrouter
+          VERIFIER_MODEL: nvidia/nemotron-3-ultra-550b-a55b:free
+          REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          npx tsx scripts/harness/verify-task.ts "docs/lab3/runs/${REF#harness/}"
+          echo "verdict=pass" >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: verdicts
+          path: docs/lab3/verdicts/
+          if-no-files-found: ignore
+
   record:
     # Складається й на червоному прогоні. needs бачить ЛИШЕ прямі залежності,
-    # тому тут перелічені всі чотири брами, а не одна остання.
-    needs: [types, lint, tests, build]
+    # тому тут перелічені всі брами, а не одна остання.
+    needs: [types, lint, tests, build, verify]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -132,13 +168,15 @@ jobs:
           V_LINT: ${{ needs.lint.outputs.verdict }}
           V_TESTS: ${{ needs.tests.outputs.verdict }}
           V_BUILD: ${{ needs.build.outputs.verdict }}
+          R_VERIFY: ${{ needs.verify.result }}
+          V_VERIFY: ${{ needs.verify.outputs.verdict }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REF: ${{ github.head_ref || github.ref_name }}
           SHA: ${{ github.sha }}
         run: |
           node scripts/harness/record-gates.mjs \
-            --types "$R_TYPES" --lint "$R_LINT" --tests "$R_TESTS" --build "$R_BUILD" \
-            --v-types "$V_TYPES" --v-lint "$V_LINT" --v-tests "$V_TESTS" --v-build "$V_BUILD" \
+            --types "$R_TYPES" --lint "$R_LINT" --tests "$R_TESTS" --build "$R_BUILD" --verify "$R_VERIFY" \
+            --v-types "$V_TYPES" --v-lint "$V_LINT" --v-tests "$V_TESTS" --v-build "$V_BUILD" --v-verify "$V_VERIFY" \
             --run-url "$RUN_URL" --ref "$REF" --sha "$SHA"
       - uses: actions/upload-artifact@v7
         with:

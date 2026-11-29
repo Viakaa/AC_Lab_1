@@ -19,6 +19,7 @@
     "sync-skills": "tsx scripts/sync-skills.ts",
     "log:import": "tsx scripts/transcript-to-jsonl.ts",
     "verify": "tsx --env-file=.env.local scripts/verify.ts docs/lab2/verify-input.diff",
+    "verify:task": "tsx --env-file-if-exists=.env.local scripts/harness/verify-task.ts",
     "index": "tsx scripts/build-index.ts",
     "mcp": "tsx src/mcp/server.ts"
   },

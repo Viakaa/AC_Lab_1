@@ -17,7 +17,11 @@ export const verifyReport = z.strictObject({ results: z.array(criterionVerdict).
 export type CriterionVerdict = z.infer<typeof criterionVerdict>;
 export type VerifyReport = z.infer<typeof verifyReport>;
 
-/** Брама: червоно, щойно є хоч один fail. unknown браму не валить, але потрапляє у звіт. */
+/**
+ * Брама: червоно, якщо хоч один критерій НЕ pass.
+ * У Лаб. 2 браму валив лише fail, а unknown проходив. У харнесі (Лаб. 3, крок 02) unknown теж блокує:
+ * прогін автономний, і людини, яка подивилася б на unknown, у ньому немає.
+ */
 export function isBlocked(report: VerifyReport): boolean {
-  return report.results.some((r) => r.verdict === 'fail');
+  return report.results.some((r) => r.verdict !== 'pass');
 }

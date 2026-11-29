@@ -2,8 +2,7 @@
  * Верифікатор на іншій моделі (Лабораторна 2, крок 03).
  * Читає критерії приймання з docs/lab2/spec.md (розділ 6) і одну зміну (diff),
  * на КОЖЕН критерій робить окремий запит до моделі-судді й друкує таблицю вердиктів.
- * Код виходу: 1 — є хоч один fail (брама червона); 2 — помилка запуску або вхідних даних.
- *
+ * Код виходу: 1 — є хоч один не-pass (брама червона; з Лаб. 3 unknown теж блокує); 2 — помилка запуску або вхідних даних. *
  *   git diff main...HEAD | Out-File -Encoding utf8 docs/lab2/verify-input.diff
  *   npm run verify
  *
@@ -52,8 +51,8 @@ export function findSecrets(diff: string): string[] {
 const timedFetch: typeof fetch = (input, init) =>
   fetch(input, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
 
-function pickJudge(): { model: Model; name: string } {
-  const provider = process.env.VERIFIER_PROVIDER ?? 'gemini';
+export function pickJudge(): { model: Model; name: string } {
+    const provider = process.env.VERIFIER_PROVIDER ?? 'gemini';
   if (provider === 'gemini') {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error('GEMINI_API_KEY відсутній у .env.local');
@@ -147,8 +146,7 @@ async function main(): Promise<void> {
   }
 
   const blocked = isBlocked(report);
-  console.log(`\nБрама: ${blocked ? 'ЧЕРВОНА — є fail, зміну не зливати' : 'зелена'} · звіт: ${out}`);
-  process.exitCode = blocked ? 1 : 0;
+  console.log(`\nБрама: ${blocked ? 'ЧЕРВОНА — є не-pass (з Лаб. 3 unknown теж блокує), зміну не зливати' : 'зелена'} · звіт: ${out}`);  process.exitCode = blocked ? 1 : 0;
 }
 
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/verify.ts')) {

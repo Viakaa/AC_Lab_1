@@ -54,8 +54,7 @@ describe('record', () => {
   it('червоний прогін: fail на types, решта skipped; run.json немає — task_id null', () => {
     const root = tmp();
     const rec = record(red, { root, now: new Date('2026-11-29T00:00:00Z') });
-    expect(rec.gates).toEqual({ types: 'fail', lint: 'skipped', tests: 'skipped', build: 'skipped' });
-    expect(rec.task_id).toBeNull();
+    expect(rec.gates).toEqual({ types: 'fail', lint: 'skipped', tests: 'skipped', build: 'skipped', verify: 'skipped' });    expect(rec.task_id).toBeNull();
     const saved = JSON.parse(readFileSync(join(root, 'gate-record', 'gate-record.json'), 'utf8')) as { gates: unknown };
     expect(saved.gates).toEqual(rec.gates);
   });
@@ -68,12 +67,13 @@ describe('record', () => {
     const green = parseArgs([
       '--types', 'success', '--v-types', 'pass', '--lint', 'success', '--v-lint', 'pass',
       '--tests', 'success', '--v-tests', 'pass', '--build', 'success', '--v-build', 'pass',
+      '--verify', 'success', '--v-verify', 'pass',
       '--ref', 'harness/t-07-1',
     ]);
     const rec = record(green, { root });
     expect(rec.task_id).toBe('t-07');
     const run = JSON.parse(readFileSync(join(root, 'gate-record', 'run.json'), 'utf8')) as { task_id: string; gates: unknown };
     expect(run.task_id).toBe('t-07');
-    expect(run.gates).toEqual({ types: 'pass', lint: 'pass', tests: 'pass', build: 'pass' });
-  });
+    expect(run.gates).toEqual({ types: 'pass', lint: 'pass', tests: 'pass', build: 'pass', verify: 'pass' });
+    });
 });

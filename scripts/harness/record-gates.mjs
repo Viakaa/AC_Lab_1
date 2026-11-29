@@ -11,7 +11,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const GATES = ['types', 'lint', 'tests', 'build'];
+// verify — верифікатор на іншій моделі (крок 02); поза гілками харнеса він skipped.
+export const GATES = ['types', 'lint', 'tests', 'build', 'verify'];
 
 /**
  * @param {string | undefined} result  needs.<job>.result

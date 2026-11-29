@@ -27,7 +27,12 @@ describe('isBlocked', () => {
     expect(isBlocked({ results: [ok, { ...ok, id: 'A2', verdict: 'fail' }] })).toBe(true);
   });
 
-  it('unknown не блокує', () => {
-    expect(isBlocked({ results: [ok, { ...ok, id: 'A2', verdict: 'unknown', evidence: '' }] })).toBe(false);
+  // Лаб. 3, крок 02: у харнесі unknown теж блокує (у Лаб. 2 цей тест очікував false).
+  it('unknown блокує', () => {
+    expect(isBlocked({ results: [ok, { ...ok, id: 'A2', verdict: 'unknown', evidence: '' }] })).toBe(true);
+  });
+
+  it('усі pass — зелено', () => {
+    expect(isBlocked({ results: [ok, { ...ok, id: 'A2' }] })).toBe(false);
   });
 });
