@@ -1,0 +1,14 @@
+diff --git a/src/verify/schema.ts b/src/verify/schema.ts
+index f9ad360..22b18a2 100644
+--- a/src/verify/schema.ts
++++ b/src/verify/schema.ts
+@@ -20,4 +20,8 @@ export type VerifyReport = z.infer<typeof verifyReport>;
+ /** Брама: червоно, щойно є хоч один fail. unknown браму не валить, але потрапляє у звіт. */
+ export function isBlocked(report: VerifyReport): boolean {
+   return report.results.some((r) => r.verdict === 'fail');
++}
++
++export function blockingReasons(report: VerifyReport): string[] {
++  return report.results.filter((r) => r.verdict !== 'pass').map((r) => r.id);
+ }
+\ No newline at end of file
