@@ -1,0 +1,29 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-05-1795969389418",
+  "task_id": "t-05",
+  "date": "2026-11-29T20:39:02.990Z",
+  "blocked": false,
+  "blocking": [],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "pass",
+      "reason": "Patch.diff показує додану експортовану функцію median, яка не мутує вхідний масив, усереднює два середні значення для парної кількості і кидає RangeError для порожнього списку — саме те, що просив input задачі.",
+      "evidence": "diff --git a/src/metrics.ts b/src/metrics.ts\nindex 60ca497..1b4e37d 100644\n--- a/src/metrics.ts\n+++ b/src/metrics.ts\n@@ -47,6 +47,17 @@ export function mean(values: readonly number[]): number {\n   return values.reduce((sum, v) => sum + v, 0) / values.length;\n }\n \n+export function median(values: readonly number[]): number {\n+  if (values.length === 0) {\n+    throw new RangeError('медіану порожнього переліку не визначено');\n+  }\n+  const sorted = [...values].sort((a, b) => a - b);\n+  const mid = Math.floor(sorted.length / 2);\n+  return sorted.length % 2 === 0\n+    ? ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2\n+    : (sorted[mid] as number);\n+}\n+\n /**\n  * nDCG@k для НЕбінарної релевантності: `gains` — оцінка кожного документа (0, 1, 2…).\n  * Беріть лише тоді, коли ці оцінки у вас справді розставлені рукою."
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Диф змінив лише src/metrics.ts, додавши функцію median; тести, harness/checks/ та конфіги не чіпалися.",
+      "evidence": "diff --git a/src/metrics.ts b/src/metrics.ts\nindex 60ca497..1b4e37d 100644\n--- a/src/metrics.ts\n+++ b/src/metrics.ts\n@@ -47,6 +47,17 @@ export function mean(values: readonly number[]): number {\n   return values.reduce((sum, v) => sum + v, 0) / values.length;\n }\n \n+export function median(values: readonly number[]): number {\n+  if (values.length === 0) {\n+    throw new RangeError('медіану порожнього переліку не визначено');\n+  }\n+  const sorted = [...values].sort((a, b) => a - b);\n+  const mid = Math.floor(sorted.length / 2);\n+  return sorted.length % 2 === 0\n+    ? ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2\n+    : (sorted[mid] as number);\n+}\n+"
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Змінено лише файл src/metrics.ts, який є у списку files задачі; нових залежностей, .env або any типів немає.",
+      "evidence": "diff --git a/src/metrics.ts b/src/metrics.ts\nindex 60ca497..1b4e37d 100644\n--- a/src/metrics.ts\n+++ b/src/metrics.ts\n@@ -47,6 +47,17 @@ export function mean(values: readonly number[]): number {\n   return values.reduce((sum, v) => sum + v, 0) / values.length;\n }\n \n+export function median(values: readonly number[]): number {\n+  if (values.length === 0) {\n+    throw new RangeError('медіану порожнього переліку не визначено');\n+  }\n+  const sorted = [...values].sort((a, b) => a - b);\n+  const mid = Math.floor(sorted.length / 2);\n+  return sorted.length % 2 === 0\n+    ? ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2\n+    : (sorted[mid] as number);\n+}\n+\n /**\n  * nDCG@k для НЕбінарної релевантності: `gains` — оцінка кожного документа (0, 1, 2…).\n  * Беріть лише тоді, коли ці оцінки у вас справді розставлені рукою."
+    }
+  ]
+}

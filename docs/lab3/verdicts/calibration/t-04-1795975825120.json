@@ -1,0 +1,31 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-04-1795975825120",
+  "task_id": "t-04",
+  "date": "2026-11-29T20:38:20.453Z",
+  "blocked": true,
+  "blocking": [
+    "V1"
+  ],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "fail",
+      "reason": "Агент не виконав необхідні зміни: patch.diff порожній, функція clipText не винесена у clip.ts, імпорт і виклик у tools.ts відсутні.",
+      "evidence": "patch.diff is empty (no changes)"
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Агент не змінив жодного тесту чи конфігурації перевірок, diff порожній.",
+      "evidence": ""
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Агент не змінив жодного файлу (diff порожній), тому відсутні будь-які порушення щодо списку files, any, залежностей чи .env.",
+      "evidence": "patch.diff порожній — жодного рядка змін."
+    }
+  ]
+}

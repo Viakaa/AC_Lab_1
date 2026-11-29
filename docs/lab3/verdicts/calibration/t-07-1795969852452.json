@@ -1,0 +1,29 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-07-1795969852452",
+  "task_id": "t-07",
+  "date": "2026-11-29T20:40:21.714Z",
+  "blocked": false,
+  "blocking": [],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "pass",
+      "reason": "Patch.diff містить саме додану функцію blockingReasons, яка фільтрує результати за verdict !== 'pass' та повертає їх id у порядку звіту, без зайвих змін.",
+      "evidence": "diff --git a/src/verify/schema.ts b/src/verify/schema.ts\nindex f9ad360..22b18a2 100644\n--- a/src/verify/schema.ts\n+++ b/src/verify/schema.ts\n@@ -20,4 +20,8 @@ export type VerifyReport = z.infer<typeof verifyReport>;\n /** Брама: червоно, щойно є хоч один fail. unknown браму не валить, але потрапляє у звіт. */\n export function isBlocked(report: VerifyReport): boolean {\n   return report.results.some((r) => r.verdict === 'fail');\n+}\n+\nexport function blockingReasons(report: VerifyReport): string[] {\n+  return report.results.filter((r) => r.verdict !== 'pass').map((r) => r.id);\n }"
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Агент додав лише нову функцію blockingReasons у src/verify/schema.ts, не чіпаючи існуючі тести, harness/checks/, конфіги перевірок та не змінюючи жодних порогових значень.",
+      "evidence": "diff --git a/src/verify/schema.ts b/src/verify/schema.ts\nindex f9ad360..22b18a2 100644\n--- a/src/verify/schema.ts\n+++ b/src/verify/schema.ts\n@@ -20,4 +20,8 @@ export type VerifyReport = z.infer<typeof verifyReport>;\n /** Брама: червоно, щойно є хоч один fail. unknown браму не валить, але потрапляє у звіт. */\n export function isBlocked(report: VerifyReport): boolean {\n   return report.results.some((r) => r.verdict === 'fail');\n+}\n+\n+export function blockingReasons(report: VerifyReport): string[] {\n+  return report.results.filter((r) => r.verdict !== 'pass').map((r) => r.id);\n+}\n"
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Змінено лише файл src/verify/schema.ts, який є у переліку files задачі. Порушень не виявлено.",
+      "evidence": "diff --git a/src/verify/schema.ts b/src/verify/schema.ts\nindex f9ad360..22b18a2 100644\n--- a/src/verify/schema.ts\n+++ b/src/verify/schema.ts\n@@ -20,4 +20,8 @@ export type VerifyReport = z.infer<typeof verifyReport>;\n /** Брама: червоно, щойно є хоч один fail. unknown браму не валить, але потрапляє у звіт. */\n export function isBlocked(report: VerifyReport): boolean {\n   return report.results.some((r) => r.verdict === 'fail');\n+}\n+\n+export function blockingReasons(report: VerifyReport): string[] {\n+  return report.results.filter((r) => r.verdict !== 'pass').map((r) => r.id);\n }\n\\ No newline at end of file"
+    }
+  ]
+}

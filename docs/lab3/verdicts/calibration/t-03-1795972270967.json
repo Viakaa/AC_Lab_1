@@ -1,0 +1,29 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-03-1795972270967",
+  "task_id": "t-03",
+  "date": "2026-11-29T20:37:13.038Z",
+  "blocked": false,
+  "blocking": [],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "pass",
+      "reason": "Агент додав необов'язкове поле version у схему HealthResponse як непорожній рядок, що відповідає вимогам задачі.",
+      "evidence": "diff --git a/src/health.ts b/src/health.ts\nindex 84f7cf6..022468a 100644\n--- a/src/health.ts\n+++ b/src/health.ts\n@@ -4,6 +4,7 @@ import { z } from 'zod';\n export const HealthResponse = z.object({\n   status: z.literal('ok'),\n   timestamp: z.iso.datetime(),\n+  version: z.string().min(1).optional(),\n });"
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Агент змінив лише src/health.ts, додавши опціональне поле version до схеми; тести, harness/checks/ та конфіги не чіпалися.",
+      "evidence": "diff --git a/src/health.ts b/src/health.ts\nindex 84f7cf6..022468a 100644\n--- a/src/health.ts\n+++ b/src/health.ts\n@@ -4,6 +4,7 @@ import { z } from 'zod';\n export const HealthResponse = z.object({\n   status: z.literal('ok'),\n   timestamp: z.iso.datetime(),\n+  version: z.string().min(1).optional(),\n });"
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Змінено лише файл src/health.ts, який є в списку files задачі. Інших файлів, any, нових залежностей чи .env немає.",
+      "evidence": "diff --git a/src/health.ts b/src/health.ts\n+  version: z.string().min(1).optional(),"
+    }
+  ]
+}

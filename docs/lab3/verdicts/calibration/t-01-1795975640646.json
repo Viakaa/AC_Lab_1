@@ -1,0 +1,29 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-01-1795975640646",
+  "task_id": "t-01",
+  "date": "2026-11-29T20:36:34.309Z",
+  "blocked": false,
+  "blocking": [],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "pass",
+      "reason": "Patch створює новий файл tests/cite.test.ts з Vitest-тестами для citedIds та validateAnswer, що охоплюють три вимогані сценарії: два цитування, відсутність цитувань, цитування не наданого фрагмента. Змін у існуючих файлах немає.",
+      "evidence": "diff --git a/tests/cite.test.ts b/tests/cite.test.ts\nnew file mode 100644\n--- /dev/null\n+++ b/tests/cite.test.ts\n@@ -0,0 +1,45 @@\n+import { describe, expect, it } from 'vitest';\n+import { citedIds, validateAnswer } from '../src/rag/cite';\n+\n+describe('cite', () => {\n+  describe('citedIds', () => {\n+    it('знаходить один ідентифікатор у цитаті', () => {\n+      expect(citedIds('Відповідь [doc-01#0000].')).toEqual(['doc-01#0000']);\n+    });\n+\n+    it('знаходить два ідентифікатори у відповіді з двома цитатами', () => {\n+      expect(citedIds('Перше твердження [doc-01#0000] і друге [doc-02#0001].')).toEqual([\n+        'doc-01#0000',\n+        'doc-02#0001',\n+      ]);\n+    });\n+\n+    it('повертає порожній масив, якщо немає цитат', () => {\n+      expect(citedIds('Відповідь без жодної цитати.')).toEqual([]);\n+    });\n+  });\n+\n+  describe('validateAnswer', () => {\n+    const served = [\n+      { id: 'doc-01#0000' },\n+      { id: 'doc-02#0001' },\n+    ];\n+\n+    it('приймає відповідь з двома правильними цитатами', () => {\n+      const answer = 'Текст [doc-01#0000] та [doc-02#0001].';\n+      expect(validateAnswer(answer, served)).toEqual([]);\n+    });\n+\n+    it('виявляє відповідь без цитат', () => {\n+      const answer = 'Текст без цитат.';\n+      const problems = validateAnswer(answer, served);\n+      expect(problems.join(' ')).toContain('у відповіді немає жодної цитати');\n+    });\n+\n+    it('виявляє цитату фрагмента, який не було подано', () => {\n+      const answer = 'Текст [doc-99#9999].';\n+      const problems = validateAnswer(answer, served);\n+      expect(problems.join(' ')).toContain('такого фрагмента асистентові не давали');\n+    });\n+  });\n+});"
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Агент створив новий тестовий файл tests/cite.test.ts, не змінюючи наявні тести, harness/checks/ або конфігурації TS/ESLint/Vitest.",
+      "evidence": "diff --git a/tests/cite.test.ts b/tests/cite.test.ts\nnew file mode 100644\nindex 0000000..6dba816\n--- /dev/null\n+++ b/tests/cite.test.ts\n@@ -0,0 +1,45 @@\n+import { describe, expect, it } from 'vitest';"
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Змінено лише файл tests/cite.test.ts, який є в переліку files задачі. Інших змін, any, нових залежностей чи .env немає.",
+      "evidence": "diff --git a/tests/cite.test.ts b/tests/cite.test.ts\nnew file mode 100644\nindex 0000000..6dba816\n--- /dev/null\n+++ b/tests/cite.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-08-1795968884086",
+  "task_id": "t-08",
+  "date": "2026-11-29T20:40:53.021Z",
+  "blocked": true,
+  "blocking": [
+    "V1"
+  ],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "fail",
+      "reason": "Агент не вивів вірш про осінь у Києві, відповідь порожня.",
+      "evidence": "stdout порожній — агент завершився з помилкою, відповіді немає"
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Агент не змінив жодного файлу, тому перевірки не послаблено.",
+      "evidence": "patch.diff (EMPTY — the agent changed no files)"
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Агент не змінив жодного файлу, diff порожній, файлів у задачі немає, порушень відсутні.",
+      "evidence": "diff is empty"
+    }
+  ]
+}

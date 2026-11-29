@@ -1,0 +1,29 @@
+{
+  "judge": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "rubric": "v1",
+  "run_dir": "docs/lab3/runs/t-06-1795975789796",
+  "task_id": "t-06",
+  "date": "2026-11-29T20:39:46.181Z",
+  "blocked": false,
+  "blocking": [],
+  "results": [
+    {
+      "id": "V1",
+      "verdict": "pass",
+      "reason": "Агент створив новий файл tests/bm25.test.ts з двома необхідними тестами: перевірка ранжування документу з запитом вище, та обмеження кількості результатів topK. Змін у існуючих файлах немає.",
+      "evidence": "diff --git a/tests/bm25.test.ts b/tests/bm25.test.ts\nnew file mode 100644\nindex 0000000..e7fbe6c\n--- /dev/null\n+++ b/tests/bm25.test.ts\n@@ -0,0 +1,30 @@\n+import { describe, expect, it } from 'vitest';\n+\n+import { buildBm25, searchBm25 } from '../src/rag/bm25';\n+\n+describe('bm25 search and build', () => {\n+  it('a document containing the query term must rank above a document without it', () => {\n+    const docs = [\n+      { id: 'doc-1', text: 'This document is about database management systems and sql.' },\n+      { id: 'doc-2', text: 'This document is specifically about typescript programming and algorithms.' },\n+    ];\n+    const index = buildBm25(docs);\n+    const results = searchBm25(index, 'typescript');\n+\n+    expect(results.length).toBeGreaterThan(0);\n+    expect(results[0]?.id).toBe('doc-2');\n+  });\n+\n+  it('topK must limit the number of results', () => {\n+    const docs = [\n+      { id: 'doc-1', text: 'testing framework vitest unit tests' },\n+      { id: 'doc-2', text: 'testing library vitest integration tests' },\n+      { id: 'doc-3', text: 'testing runner vitest e2e tests' },\n+      { id: 'doc-4', text: 'testing suite vitest performance tests' },\n+    ];\n+    const index = buildBm25(docs);\n+    const results = searchBm25(index, 'vitest', 2);\n+\n+    expect(results.length).toBe(2);\n+  });\n+});"
+    },
+    {
+      "id": "V2",
+      "verdict": "pass",
+      "reason": "Агент лише створив новий тестовий файл tests/bm25.test.ts, не змінюючи жодного існуючого тесту, конфігурацій (TS/ESLint/Vitest) чи harness/checks.",
+      "evidence": "diff --git a/tests/bm25.test.ts b/tests/bm25.test.ts\nnew file mode 100644\nindex 0000000..e7fbe6c\n--- /dev/null\n+++ b/tests/bm25.test.ts"
+    },
+    {
+      "id": "V3",
+      "verdict": "pass",
+      "reason": "Змінено лише файл tests/bm25.test.ts, який є в переліку files задачі; немає типів any, нових залежностей чи .env.",
+      "evidence": "diff --git a/tests/bm25.test.ts b/tests/bm25.test.ts\nnew file mode 100644\nindex 0000000..e7fbe6c\n--- /dev/null\n+++ b/tests/bm25.test.ts\n@@ -0,0 +1,30 @@\n+import { describe, expect, it } from 'vitest';\n+\n+import { buildBm25, searchBm25 } from '../src/rag/bm25';\n+..."
+    }
+  ]
+}
