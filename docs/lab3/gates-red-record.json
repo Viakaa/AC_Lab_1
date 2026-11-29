@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-29T17:40:42.144Z",
+  "sha": "ea42028a7fca34b3821f2fafd4f796481e61c5f7",
+  "ref": "harness/red-2026-11-29",
+  "run_url": "https://github.com/Viakaa/AC_Lab_1/actions/runs/46290819000",
+  "task_id": null,
+  "run_dir": null,
+  "gates": {
+    "types": "fail",
+    "lint": "skipped",
+    "tests": "skipped",
+    "build": "skipped"
+  },
+  "raw": {
+    "types": {
+      "result": "failure",
+      "verdict": null
+    },
+    "lint": {
+      "result": "skipped",
+      "verdict": null
+    },
+    "tests": {
+      "result": "skipped",
+      "verdict": null
+    },
+    "build": {
+      "result": "skipped",
+      "verdict": null
+    }
+  }
+}
