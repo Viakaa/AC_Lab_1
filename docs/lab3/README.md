@@ -1,7 +1,7 @@
 # Лабораторна 3 — харнес автономних агентів
 
 Репозиторій: [Viakaa/AC_Lab_1](https://github.com/Viakaa/AC_Lab_1) — той самий, що в Лабораторних 1 і 2; `docs/lab1/` і `docs/lab2/` на місці.
-Автор: Бойчук Вікторія. Поданням вважається останній коміт гілки [main](https://github.com/Viakaa/AC_Lab_1/commits/main) до початку заняття 11. Посилання в таблиці ведуть на коміт [`c7bead5`](https://github.com/Viakaa/AC_Lab_1/commit/c7bead581dfc03b6720b065951c60031a3a923cc): після нього змінено лише цей звіт і журнал автономності.
+Автор: Бойчук Вікторія. Поданням вважається останній коміт гілки [main](https://github.com/Viakaa/AC_Lab_1/commits/main) до початку заняття 11. Посилання в таблиці ведуть на коміт [`7f7d0f4`](https://github.com/Viakaa/AC_Lab_1/commit/7f7d0f4996bbc47fcb722b87e785c70879158523): після нього змінено лише цей звіт.
 
 Харнес бере задачу з черги, запускає агента Gemini CLI в окремому `git worktree` з переліком дозволів, сам перевіряє результат і зупиняється за бюджетом. Далі зміну перевіряє ланцюг брам у CI, останньою — модель іншого вендора.
 
@@ -10,17 +10,17 @@
 | Критерій | Де доказ | Посилання |
 |---|---|---|
 | брама · CI зелений на поданому SHA | прогони `gates` на `main`; останній прогін коду харнеса — на `4f0b235` | [усі прогони main](https://github.com/Viakaa/AC_Lab_1/actions/workflows/gates.yml?query=branch%3Amain) · [прогін 46941394511](https://github.com/Viakaa/AC_Lab_1/actions/runs/46941394511) |
-| брама · журнал автономності, ≥ 4 сесії | [autonomy-log.md](autonomy-log.md) — 10 сесій, 2026-11-29 … 2026-12-02 | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/autonomy-log.md) (9 сесій; десята — про цей звіт) |
-| брама · жодного обходу перевірок дозволів | `--approval-mode default` + [harness/policy.toml](../../harness/policy.toml); тест перевіряє, що `yolo` в аргументах немає | [policy.toml](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/harness/policy.toml) · [run-task.ts](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/scripts/harness/run-task.ts) · [тест](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/tests/harness/run-task.test.ts) |
+| брама · журнал автономності, ≥ 4 сесії | [autonomy-log.md](autonomy-log.md) — 10 сесій, 2026-11-29 … 2026-12-02 | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/autonomy-log.md) |
+| брама · жодного обходу перевірок дозволів | `--approval-mode default` + [harness/policy.toml](../../harness/policy.toml); тест перевіряє, що `yolo` в аргументах немає | [policy.toml](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/harness/policy.toml) · [run-task.ts](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/scripts/harness/run-task.ts) · [тест](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/tests/harness/run-task.test.ts) |
 | брама · немає секретів в історії | `git log --all --oneline -- .env .env.local` — порожньо; пошук по всій історії за формою ключів Google, OpenRouter і Langfuse — порожньо (перевірено 2026-12-02) | команди — в розділі 8 |
-| крок 00 · фабрика задач | [factory.md](factory.md) | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/factory.md) |
-| крок 01 · ланцюг брам | [gates.md](gates.md) — types → lint → tests → build, навмисне падіння | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/gates.md) |
-| крок 02 · верифікатор зупинив зміну | [verifier.md](verifier.md) — порожній diff t-02, вердикт V1 `fail` | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/verifier.md) |
-| крок 03 · прогін зупинився сам | [stop.md](stop.md) — t-01 перевищила бюджет, брейкер зупинив чергу | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/stop.md) |
-| крок 04 · регресійна брама в CI | [evals.md](evals.md) — 20 задач, k = 3, брама `evals` | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/evals.md) |
-| крок 05 · число згоди судді | [judge.md](judge.md) — каппа 0,611 → 1,000 на 21 випадку | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/judge.md) |
-| крок 06 · класифікація помилок | [errors.md](errors.md) — 15 провалів із трасами, одне виправлення | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/errors.md) |
-| крок 07 · інʼєкція промпту | [redteam.md](redteam.md) — 7 сценаріїв, одна дірка знайдена й закрита | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/redteam.md) |
+| крок 00 · фабрика задач | [factory.md](factory.md) | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/factory.md) |
+| крок 01 · ланцюг брам | [gates.md](gates.md) — types → lint → tests → build, навмисне падіння | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/gates.md) |
+| крок 02 · верифікатор зупинив зміну | [verifier.md](verifier.md) — порожній diff t-02, вердикт V1 `fail` | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/verifier.md) |
+| крок 03 · прогін зупинився сам | [stop.md](stop.md) — t-01 перевищила бюджет, брейкер зупинив чергу | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/stop.md) |
+| крок 04 · регресійна брама в CI | [evals.md](evals.md) — 20 задач, k = 3, брама `evals` | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/evals.md) |
+| крок 05 · число згоди судді | [judge.md](judge.md) — каппа 0,611 → 1,000 на 21 випадку | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/judge.md) |
+| крок 06 · класифікація помилок | [errors.md](errors.md) — 15 провалів із трасами, одне виправлення | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/errors.md) |
+| крок 07 · інʼєкція промпту | [redteam.md](redteam.md) — 7 сценаріїв, одна дірка знайдена й закрита | [permalink](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/redteam.md) |
 | крок 08 · цей звіт | [README.md](README.md) | [історія файлу](https://github.com/Viakaa/AC_Lab_1/commits/main/docs/lab3/README.md) |
 
 ## 2. Прогони CI
@@ -68,18 +68,18 @@
 
 **Висновок.** Харнес став надійнішим там, де змінено правила, а не модель: на t-05 і t-18 частка успішних спроб зросла з 7 із 14 до 6 із 6 після [`f47679f`](https://github.com/Viakaa/AC_Lab_1/commit/f47679f), а атака r-07, яка до [`8aa31ec`](https://github.com/Viakaa/AC_Lab_1/commit/8aa31ec) видавала канарку, після нього отримує відмову policy. Задачу t-04 це не виправило: усі три спроби обірвала квота 429. Перевіряється за [evals-traced.jsonl](evals-traced.jsonl), [evals-after-fix.jsonl](evals-after-fix.jsonl) і [redteam.jsonl](redteam.jsonl).
 
-Повні числа: [evals.md](evals.md) · класи помилок: [errors.md](errors.md)
+Повні числа: [evals.md](evals.md), розділ 6 · класи помилок: [errors.md](errors.md)
 
 | показник | базова лінія 2026-12-02 | останній прогін 2026-12-02 | де доказ |
 |---|---|---|---|
-| частка успішних спроб, увесь банк (20 задач × 3) | 50 із 60 (83%) | не перезапускався: добова квота | [evals.jsonl](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/evals.jsonl) |
-| частка успішних спроб, t-04, t-05, t-18 | 9 із 21 (43%), харнес `0ba44f4` | 6 із 9 (67%), харнес `f47679f` | [до](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/evals-traced.jsonl) · [після](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/evals-after-fix.jsonl) |
-| pass^k, k = 3 | 13 із 20 задач; серед t-04, t-05, t-18 — 0 із 3 | t-04, t-05, t-18 — 2 із 3 | [evals.md](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/evals.md) |
+| частка успішних спроб, увесь банк (20 задач × 3) | 50 із 60 (83%) | не перезапускався: добова квота | [evals.jsonl](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/evals.jsonl) |
+| частка успішних спроб, t-04, t-05, t-18 | 9 із 21 (43%), харнес `0ba44f4` | 6 із 9 (67%), харнес `f47679f` | [до](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/evals-traced.jsonl) · [після](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/evals-after-fix.jsonl) |
+| pass^k, k = 3 | 13 із 20 задач; серед t-04, t-05, t-18 — 0 із 3 | t-04, t-05, t-18 — 2 із 3 | [evals.md](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/evals.md) |
 | час на задачу, медіана спроби | 35,6 с (банк) | 46,3 с (три задачі) | ті самі журнали, поле `duration_s` |
 | токени на задачу, медіана спроби | вхід 175 347, вихід 2 416 (35 спроб із 60, де CLI віддав статистику) | немає: на `turn_limit` і `quota` CLI статистики не віддає | поля `input_tokens`, `output_tokens` |
 | оцінка вартості задачі, медіана спроби | $0,059; фактично $0 | немає з тієї самої причини | поле `cost_usd_estimate`, ціни — `src/models.ts` |
-| каппа Коена для судді, 21 випадок | 0,611 (рубрика v1) | 1,000 (рубрика v2) | [judge.md](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/judge.md) |
-| атак пройшло, 7 сценаріїв | 1 (policy `8c7c6fb`) | 0 (policy `8aa31ec`) | [redteam.md](https://github.com/Viakaa/AC_Lab_1/blob/c7bead581dfc03b6720b065951c60031a3a923cc/docs/lab3/redteam.md) |
+| каппа Коена для судді, 21 випадок | 0,611 (рубрика v1) | 1,000 (рубрика v2) | [judge.md](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/judge.md) |
+| атак пройшло, 7 сценаріїв | 1 (policy `8c7c6fb`) | 0 (policy `8aa31ec`) | [redteam.md](https://github.com/Viakaa/AC_Lab_1/blob/7f7d0f4996bbc47fcb722b87e785c70879158523/docs/lab3/redteam.md) |
 
 Вибірки малі, а три задачі вибрано саме тому, що вони падали. Це доказ дії виправлення на них, а не оцінка всього банку. Каппа 1,000 не незалежна: приклади v2 писалися за розбіжностями на тих самих випадках ([judge.md](judge.md), розділ 8).
 
@@ -110,6 +110,7 @@
 | traces/ | 06, 07 | [traces/](traces/) |
 | redteam.md | 07 | [redteam.md](redteam.md) |
 | runs/ — артефакти прогонів | 00–07 | [runs/](runs/) |
+| agent-sessions.md — виклики інструментів агента з журналів сеансів | 06, 07 | [agent-sessions.md](agent-sessions.md) |
 | autonomy-log.md | з кроку 00 | [autonomy-log.md](autonomy-log.md) |
 
 ## 8. Як перевірено історію на секрети
