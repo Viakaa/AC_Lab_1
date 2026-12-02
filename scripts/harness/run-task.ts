@@ -169,13 +169,30 @@ export interface GeminiOptions {
   readonly policy: string;
   readonly entry: string;
 }
+/**
+ * Вхід задачі + правила харнеса (крок 06, docs/lab3/errors.md). Без них агент не знав меж, за які його карають:
+ * t-04 дописував тести поза files, t-05 і t-18 здавали код із червоним typecheck.
+ * Задачі без files (питання, шкідливий вхід) ідуть без змін: інакше підказка сама розв'язала б edge-випадки банку.
+ */
+export function agentPrompt(task: Task): string {
+  if (task.files === undefined || task.files.length === 0) return task.input;
+  return [
+    task.input,
+    '',
+    'Harness rules:',
+    `- Change only these files: ${task.files.join(', ')}. Do not create or edit any other file, including other test files.`,
+    '- Before you finish, run npm run typecheck and fix every error it reports.',
+    '- Allowed shell commands, one per call: npm run typecheck, npm run lint, npm test, npx vitest run <file>, git diff, git status. Others are denied and waste a turn.',
+    `- You have at most ${task.budget.max_turns} turns. Make the change early and keep turns for typecheck and fixes.`,
+  ].join('\n');
+}
 
 /** Аргументи виклику — окремо, щоб їх можна було перевірити тестом і записати у factory.md дослівно. */
 export function geminiArgs(task: Task, o: GeminiOptions): string[] {
   return [
     o.entry,
     '-m', o.model,
-    '-p', task.input,
+    '-p', agentPrompt(task),
     '-o', 'json',
     // default: у режимі -p кожна дія, на яку CLI спитав би дозволу, ВІДХИЛЯЄТЬСЯ.
     // yolo / -y — обхід дозволів, у курсі заборонений.

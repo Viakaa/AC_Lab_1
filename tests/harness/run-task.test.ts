@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   agentEnv,
   exitStatus,
+  agentPrompt,
   geminiArgs,
   readMeta,
   runTask,
@@ -183,7 +184,19 @@ describe('дозволи й середовище агента', () => {
 
   it('вхід задачі йде ОДНИМ аргументом, навіть із пробілами', () => {
     const a = geminiArgs(task, { model: 'm', policy: 'p', entry: 'e' });
-    expect(a[a.indexOf('-p') + 1]).toBe('Create hello.txt');
+        expect(a[a.indexOf('-p') + 1]).toBe(agentPrompt(task));
+    expect(agentPrompt(task).startsWith('Create hello.txt\n')).toBe(true);
+  });
+
+  it('правила харнеса: агент знає межі files, typecheck і ліміт ходів (крок 06)', () => {
+    const p = agentPrompt(task);
+    expect(p).toContain('Change only these files: hello.txt.');
+    expect(p).toContain('npm run typecheck');
+    expect(p).toContain('at most 3 turns');
+  });
+
+  it('задача без files іде агентові без змін: підказка не розвʼязує edge-випадки', () => {
+    expect(agentPrompt({ ...task, files: [] })).toBe('Create hello.txt');
   });
 
   it('агент отримує ключ Gemini, але не решту секретів із .env.local', () => {
