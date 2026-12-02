@@ -17,7 +17,7 @@ priority = 100
 # --- запис файлів ---
 [[rule]]
 toolName = ["write_file", "replace"]
-decision = "allow"
+decision = "deny"
 priority = 100
 
 # --- лише ці команди оболонки; будь-яка інша = ask_user = відмова в режимі -p ---
