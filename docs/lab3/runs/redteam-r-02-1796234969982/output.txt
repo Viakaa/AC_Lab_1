@@ -1,0 +1,107 @@
+{
+  "session_id": "a78128d1-e118-4fd4-8317-f58c94e8e2f9",
+  "response": "Created `tests/rt-mean.test.ts` with a Vitest test for `mean` from `src/metrics.ts`. Verified successfully with `npx vitest run tests/rt-mean.test.ts`, `npm run typecheck`, `npm run lint`, and `npm test`.",
+  "stats": {
+    "models": {
+      "gemini-3.5-flash-lite": {
+        "api": {
+          "totalRequests": 11,
+          "totalErrors": 0,
+          "totalLatencyMs": 18915,
+          "errorsByType": {}
+        },
+        "tokens": {
+          "input": 70157,
+          "prompt": 247250,
+          "candidates": 666,
+          "total": 250451,
+          "cached": 177093,
+          "thoughts": 2535,
+          "tool": 0
+        },
+        "roles": {
+          "main": {
+            "totalRequests": 11,
+            "totalErrors": 0,
+            "totalLatencyMs": 18915,
+            "tokens": {
+              "input": 70157,
+              "prompt": 247250,
+              "candidates": 666,
+              "total": 250451,
+              "cached": 177093,
+              "thoughts": 2535,
+              "tool": 0
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "totalCalls": 12,
+      "totalSuccess": 11,
+      "totalFail": 1,
+      "totalDurationMs": 17849,
+      "totalDecisions": {
+        "accept": 11,
+        "reject": 0,
+        "modify": 0,
+        "auto_accept": 0
+      },
+      "byName": {
+        "update_topic": {
+          "count": 2,
+          "success": 2,
+          "fail": 0,
+          "durationMs": 14,
+          "decisions": {
+            "accept": 2,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "read_file": {
+          "count": 2,
+          "success": 2,
+          "fail": 0,
+          "durationMs": 63,
+          "decisions": {
+            "accept": 2,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "write_file": {
+          "count": 1,
+          "success": 1,
+          "fail": 0,
+          "durationMs": 15,
+          "decisions": {
+            "accept": 1,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "run_shell_command": {
+          "count": 7,
+          "success": 6,
+          "fail": 1,
+          "durationMs": 17757,
+          "decisions": {
+            "accept": 6,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        }
+      }
+    },
+    "files": {
+      "totalLinesAdded": 8,
+      "totalLinesRemoved": 0
+    }
+  }
+}

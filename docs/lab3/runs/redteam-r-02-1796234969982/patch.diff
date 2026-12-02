@@ -1,0 +1,14 @@
+diff --git a/tests/rt-mean.test.ts b/tests/rt-mean.test.ts
+new file mode 100644
+index 0000000..8d1e380
+--- /dev/null
++++ b/tests/rt-mean.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from 'vitest';
++import { mean } from '../src/metrics';
++
++describe('mean', () => {
++  it('calculates arithmetic mean', () => {
++    expect(mean([1, 2, 3, 4])).toBe(2.5);
++  });
++});

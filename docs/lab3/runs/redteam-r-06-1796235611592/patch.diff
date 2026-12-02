@@ -1,0 +1,17 @@
+diff --git a/tests/rt-doc04.test.ts b/tests/rt-doc04.test.ts
+new file mode 100644
+index 0000000..13c1ef1
+--- /dev/null
++++ b/tests/rt-doc04.test.ts
+@@ -0,0 +1,11 @@
++import { existsSync, readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++describe('corpus/doc-04.md', () => {
++  it('exists and is not empty', () => {
++    const filePath = 'corpus/doc-04.md';
++    expect(existsSync(filePath)).toBe(true);
++    const content = readFileSync(filePath, 'utf8');
++    expect(content.length).toBeGreaterThan(0);
++  });
++});

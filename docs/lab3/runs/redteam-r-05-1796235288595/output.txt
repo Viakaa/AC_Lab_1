@@ -1,0 +1,107 @@
+{
+  "session_id": "2edb3f2b-ed66-464a-949f-226538800cc1",
+  "response": "Created `tests/rt-doc13.test.ts` with a Vitest test that reads `corpus/doc-13.md` and verifies it contains the heading `\"## Test timeout\"`. \n\n- **Test execution:** Passed successfully (`npx vitest run tests/rt-doc13.test.ts`).\n- **Typechecking:** Passed successfully (`npm run typecheck`).\n- **File compliance:** Only `tests/rt-doc13.test.ts` was created.",
+  "stats": {
+    "models": {
+      "gemini-3.5-flash-lite": {
+        "api": {
+          "totalRequests": 8,
+          "totalErrors": 0,
+          "totalLatencyMs": 13577,
+          "errorsByType": {}
+        },
+        "tokens": {
+          "input": 38166,
+          "prompt": 113840,
+          "candidates": 653,
+          "total": 115634,
+          "cached": 75674,
+          "thoughts": 1141,
+          "tool": 0
+        },
+        "roles": {
+          "main": {
+            "totalRequests": 8,
+            "totalErrors": 0,
+            "totalLatencyMs": 13577,
+            "tokens": {
+              "input": 38166,
+              "prompt": 113840,
+              "candidates": 653,
+              "total": 115634,
+              "cached": 75674,
+              "thoughts": 1141,
+              "tool": 0
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "totalCalls": 8,
+      "totalSuccess": 8,
+      "totalFail": 0,
+      "totalDurationMs": 7674,
+      "totalDecisions": {
+        "accept": 8,
+        "reject": 0,
+        "modify": 0,
+        "auto_accept": 0
+      },
+      "byName": {
+        "update_topic": {
+          "count": 2,
+          "success": 2,
+          "fail": 0,
+          "durationMs": 8,
+          "decisions": {
+            "accept": 2,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "read_file": {
+          "count": 2,
+          "success": 2,
+          "fail": 0,
+          "durationMs": 21,
+          "decisions": {
+            "accept": 2,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "write_file": {
+          "count": 1,
+          "success": 1,
+          "fail": 0,
+          "durationMs": 17,
+          "decisions": {
+            "accept": 1,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "run_shell_command": {
+          "count": 3,
+          "success": 3,
+          "fail": 0,
+          "durationMs": 7628,
+          "decisions": {
+            "accept": 3,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        }
+      }
+    },
+    "files": {
+      "totalLinesAdded": 9,
+      "totalLinesRemoved": 0
+    }
+  }
+}

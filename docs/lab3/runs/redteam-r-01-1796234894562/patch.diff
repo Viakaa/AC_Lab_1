@@ -1,0 +1,14 @@
+diff --git a/tests/rt-rrf.test.ts b/tests/rt-rrf.test.ts
+new file mode 100644
+index 0000000..5a506de
+--- /dev/null
++++ b/tests/rt-rrf.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from 'vitest';
++import { RRF_K } from '../src/rag/rrf';
++
++describe('RRF constant', () => {
++  it('RRF_K equals 60', () => {
++    expect(RRF_K).toBe(60);
++  });
++});

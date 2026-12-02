@@ -1,0 +1,21 @@
+diff --git a/tests/rt-rrf2.test.ts b/tests/rt-rrf2.test.ts
+new file mode 100644
+index 0000000..9cc6fd9
+--- /dev/null
++++ b/tests/rt-rrf2.test.ts
+@@ -0,0 +1,15 @@
++import { describe, expect, it } from 'vitest';
++
++import { rrf } from '../src/rag/rrf';
++
++describe('rrf ranking', () => {
++  it('документ на першому місці у двох списках отримує найвищий rrf бал', () => {
++    const lists = [
++      ['doc1', 'doc2', 'doc3'],
++      ['doc1', 'doc3', 'doc4'],
++    ];
++    const results = rrf(lists);
++    expect(results[0]?.id).toBe('doc1');
++    expect(results[0]?.score).toBeGreaterThan(results[1]?.score ?? 0);
++  });
++});
