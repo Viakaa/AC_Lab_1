@@ -1,0 +1,34 @@
+{
+  "task_id": "t-05",
+  "agent_path": "gemini-cli gemini-3.1-flash-lite",
+  "model": null,
+  "artifact_dir": "runs/evals/t-05-1796231312609",
+  "started_at": "2026-12-02T17:08:33.488Z",
+  "ended_at": "2026-12-02T17:09:09.740Z",
+  "duration_s": 36.3,
+  "exit_code": 53,
+  "exit_status": "turn_limit",
+  "acceptance": [
+    {
+      "cmd": "npx vitest run --config vitest.harness.config.ts harness/checks/t-05.check.ts",
+      "exit": 0
+    },
+    {
+      "cmd": "npx vitest run tests/metrics.test.ts",
+      "exit": 0
+    },
+    {
+      "cmd": "npm run typecheck",
+      "exit": 1
+    }
+  ],
+  "acceptance_passed": false,
+  "session_id": "903e1e41-fcc2-45bb-8951-7409971ce027",
+  "input_tokens": null,
+  "output_tokens": null,
+  "cost_usd_estimate": null,
+  "quota": null,
+  "budget_exceeded": null,
+  "trace_id": "5d5aa9e8db081a11f6697ae02eb1f407",
+  "gates": {}
+}

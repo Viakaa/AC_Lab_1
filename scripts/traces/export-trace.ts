@@ -1,11 +1,14 @@
 /**
  * Знімок і текстова витяжка траси з Langfuse (Лабораторна 3, крок 06).
  * Для кожного trace_id пише в docs/lab3/traces/:
- *   <дата>-<trace_id>.json — знімок траси з публічного API Langfuse (без полів input/output);
+ *   <дата>-<trace_id>.json — знімок спанів траси з публічного API Langfuse (без полів input/output);
  *   <дата>-<trace_id>.md   — дерево спанів: назва, тривалість, ключові атрибути gen_ai.* / harness.* / error.type.
  *
  *   npx tsx --env-file=.env.local scripts/traces/export-trace.ts <trace_id> [<trace_id> …]
  *   npx tsx --env-file=.env.local scripts/traces/export-trace.ts --failed docs/lab3/runs   — усі невдалі прогони з trace_id
+ *
+ * API: GET /api/public/v2/observations?traceId=… (Observations API v2). Старий GET /api/public/traces/{id}
+ * Langfuse прибрав 2026-11-16 — він відповідає 410 Gone. Група полів io (промпти й відповіді) не запитується.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,25 +29,30 @@ function authHeader(): string {
 const observation = z.object({
   id: z.string(),
   name: z.string().nullable().optional(),
-  type: z.string().optional(),
+  type: z.string().nullable().optional(),
   startTime: z.string(),
   endTime: z.string().nullable().optional(),
   parentObservationId: z.string().nullable().optional(),
-  level: z.string().optional(),
+  level: z.string().nullable().optional(),
   statusMessage: z.string().nullable().optional(),
   metadata: z.unknown().optional(),
 });
-const traceSchema = z.object({
-  id: z.string(),
-  name: z.string().nullable().optional(),
-  timestamp: z.string(),
-  observations: z.array(observation),
+const page = z.object({
+  data: z.array(z.unknown()),
+  meta: z.object({ cursor: z.string().nullable().optional() }).passthrough().optional(),
 });
 type Obs = z.infer<typeof observation>;
 
 /** Пласкі пари ключ → значення з metadata: Langfuse кладе атрибути OTel усередину metadata. */
 export function flatAttributes(meta: unknown, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {};
+  if (typeof meta === 'string' && meta.trim().startsWith('{')) {
+    try {
+      return flatAttributes(JSON.parse(meta) as unknown, prefix);
+    } catch {
+      return out;
+    }
+  }
   if (meta === null || typeof meta !== 'object') return out;
   for (const [k, v] of Object.entries(meta as Record<string, unknown>)) {
     const key = prefix === '' ? k : `${prefix}.${k}`;
@@ -78,37 +86,69 @@ export function renderTree(observations: readonly Obs[]): string {
   return lines.join('\n');
 }
 
+/** Усі спани траси сторінками по 1000 (курсор — у meta.cursor). */
+async function fetchObservations(traceId: string): Promise<{ raw: unknown[]; status: number }> {
+  const raw: unknown[] = [];
+  const now = Date.now();
+  let cursor: string | null | undefined;
+  do {
+    const q = new URLSearchParams({
+      traceId,
+      fields: 'core,basic,metadata,usage',
+      limit: '1000',
+      fromStartTime: new Date(now - 60 * 24 * 3600 * 1000).toISOString(),
+      toStartTime: new Date(now + 3600 * 1000).toISOString(),
+    });
+    if (cursor) q.set('cursor', cursor);
+    const res = await fetch(`${base}/api/public/v2/observations?${q.toString()}`, { headers: { Authorization: authHeader() }, signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) {
+      console.error((await res.text()).slice(0, 300));
+      return { raw, status: res.status };
+    }
+    const p = page.parse(await res.json());
+    raw.push(...p.data);
+    cursor = p.meta?.cursor;
+  } while (cursor);
+  return { raw, status: 200 };
+}
+
+const strip = (x: unknown): unknown => {
+  if (x === null || typeof x !== 'object') return x;
+  if (Array.isArray(x)) return x.map(strip);
+  return Object.fromEntries(Object.entries(x as Record<string, unknown>).filter(([k]) => k !== 'input' && k !== 'output').map(([k, v]) => [k, strip(v)]));
+};
+
 async function exportOne(traceId: string, note: string): Promise<void> {
-  const res = await fetch(`${base}/api/public/traces/${traceId}`, { headers: { Authorization: authHeader() }, signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) {
-    console.error(`${traceId}: HTTP ${res.status} — траса ще не дійшла або id хибний`);
+  const { raw, status } = await fetchObservations(traceId);
+  if (status !== 200) {
+    console.error(`${traceId}: HTTP ${status} від /api/public/v2/observations`);
     return;
   }
-  const raw: unknown = await res.json();
-  const t = traceSchema.parse(raw);
-  // Вміст у трасу не писався (recordInputs/recordOutputs = false); про всяк випадок прибираємо й тут.
-  const strip = (x: unknown): unknown => {
-    if (x === null || typeof x !== 'object') return x;
-    if (Array.isArray(x)) return x.map(strip);
-    return Object.fromEntries(Object.entries(x as Record<string, unknown>).filter(([k]) => k !== 'input' && k !== 'output').map(([k, v]) => [k, strip(v)]));
-  };
-  const date = t.timestamp.slice(0, 10);
+  if (raw.length === 0) {
+    console.error(`${traceId}: спанів немає — траса ще не дійшла (зачекайте хвилину) або id хибний`);
+    return;
+  }
+  const obs = raw.map((o) => observation.parse(o));
+  const ids = new Set(obs.map((o) => o.id));
+  const root = obs.filter((o) => o.parentObservationId == null || !ids.has(o.parentObservationId)).sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
+  const started = root?.startTime ?? obs[0]?.startTime ?? new Date().toISOString();
+  const date = started.slice(0, 10);
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, `${date}-${traceId}.json`), `${JSON.stringify(strip(raw), null, 2)}\n`, 'utf8');
+  writeFileSync(join(OUT, `${date}-${traceId}.json`), `${JSON.stringify({ traceId, observations: strip(raw) }, null, 2)}\n`, 'utf8');
   const md = [
     `# Траса ${traceId}`,
     '',
-    `- Дата: ${t.timestamp} · назва: ${t.name ?? '—'} · спанів: ${t.observations.length}`,
+    `- Дата: ${started} · корінь: ${root?.name ?? '—'} · спанів: ${obs.length}`,
     `- Langfuse: ${base}/trace/${traceId}`,
     note ? `- Прогін: ${note}` : '',
     '',
     '## Дерево спанів',
     '',
-    renderTree(t.observations),
+    renderTree(obs),
     '',
   ].filter((l) => l !== '').join('\n');
   writeFileSync(join(OUT, `${date}-${traceId}.md`), `${md}\n`, 'utf8');
-  console.log(`${traceId}: ${t.observations.length} спанів → ${OUT}/${date}-${traceId}.{json,md}`);
+  console.log(`${traceId}: ${obs.length} спанів → ${OUT}/${date}-${traceId}.{json,md}`);
 }
 
 async function main(): Promise<void> {
@@ -120,7 +160,7 @@ async function main(): Promise<void> {
     for (const d of readdirSync(dir)) {
       const file = join(dir, d, 'run.json');
       if (!existsSync(file)) continue;
-      const r = JSON.parse(readFileSync(file, 'utf8')) as { trace_id: string | null; exit_status: string; acceptance_passed: boolean; task_id: string };
+      const r = JSON.parse(readFileSync(file, 'utf8')) as { trace_id?: string | null; exit_status: string; acceptance_passed: boolean; task_id: string };
       const failed = !(r.acceptance_passed && (r.exit_status === 'ok' || r.exit_status === 'turn_limit'));
       if (r.trace_id && failed) jobs.push({ id: r.trace_id, note: `${join(dir, d).replaceAll('\\', '/')} (${r.task_id}, ${r.exit_status})` });
     }

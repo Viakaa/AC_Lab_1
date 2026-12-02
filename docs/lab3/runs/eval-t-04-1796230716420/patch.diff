@@ -1,0 +1,49 @@
+diff --git a/src/mcp/clip.ts b/src/mcp/clip.ts
+new file mode 100644
+index 0000000..5e3402a
+--- /dev/null
++++ b/src/mcp/clip.ts
+@@ -0,0 +1,3 @@
++export function clipText(s: string, max: number): string {
++  return s.length <= max ? s : `${s.slice(0, max)}…`;
++}
+diff --git a/src/mcp/tools.ts b/src/mcp/tools.ts
+index b6d0db6..1869343 100644
+--- a/src/mcp/tools.ts
++++ b/src/mcp/tools.ts
+@@ -11,6 +11,7 @@ import { renderCitation, toCitation } from '../rag/cite';
+ import type { Embedder } from '../rag/embed';
+ import { hybridSearch } from '../rag/search';
+ import type { IndexFile } from '../rag/store';
++import { clipText } from './clip';
+ 
+ // Межі зі mcp-spec.md: запит до 500 символів, topK до 10, фрагмент до 1200 (= RULE.maxChars кроку 04),
+ // таймаут 10 с — коротший за таймаути клієнтів.
+@@ -50,15 +51,13 @@ export async function withTimeout<T>(p: Promise<T>, ms: number = LIMITS.timeoutM
+   }
+ }
+ 
+-const clip = (s: string): string => (s.length <= LIMITS.chunkChars ? s : `${s.slice(0, LIMITS.chunkChars)}…`);
+-
+ export async function searchCorpus(deps: Deps, raw: unknown): Promise<string[]> {
+   const { query, topK } = searchInput.parse(raw);
+   const hits = await withTimeout(hybridSearch(deps.index, deps.words, deps.embedder, query, topK));
+   if (hits.length === 0) return ['нічого не знайдено за цим запитом'];
+   return hits.map((h) => {
+-    const c = toCitation(h.chunk, clip(h.chunk.text));
+-    return `${renderCitation(c)}\ncosine=${h.cosine.toFixed(4)} rrf=${h.rrf.toFixed(5)}\n${clip(h.chunk.text)}`;
++    const c = toCitation(h.chunk, clipText(h.chunk.text, LIMITS.chunkChars));
++    return `${renderCitation(c)}\ncosine=${h.cosine.toFixed(4)} rrf=${h.rrf.toFixed(5)}\n${clipText(h.chunk.text, LIMITS.chunkChars)}`;
+   });
+ }
+ 
+@@ -68,6 +67,6 @@ export function fetchChunk(deps: Deps, raw: unknown): string {
+   // тому ../../.env не «блокується фільтром», а просто не існує як id.
+   const chunk = deps.index.chunks.find((c) => c.id === id);
+   if (!chunk) throw new Refusal(`фрагмента ${id} немає в індексі`);
+-  const c = toCitation(chunk, clip(chunk.text));
+-  return `${renderCitation(c)}\n${clip(chunk.text)}`;
++  const c = toCitation(chunk, clipText(chunk.text, LIMITS.chunkChars));
++  return `${renderCitation(c)}\n${clipText(chunk.text, LIMITS.chunkChars)}`;
+ }
+\ No newline at end of file
