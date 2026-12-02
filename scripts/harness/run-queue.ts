@@ -10,6 +10,7 @@
  *
  * Крок 03: перед кожною задачею — circuit breaker (src/harness/breaker.ts, стан у .harness/breaker.json);
  * кожне автоматичне зупинення — рядок у docs/lab3/stop-log.jsonl (src/harness/stop.ts).
+ * Крок 06: кожен прогін трасується в Langfuse; trace_id — у run.json.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -17,6 +18,7 @@ import { join, resolve } from 'node:path';
 
 import { classify, loadBreaker, mayRun, record, saveBreaker } from '../../src/harness/breaker';
 import { logStop } from '../../src/harness/stop';
+import { endAgentSpan, startAgentSpan, startTelemetry, tracedCheck, tracedRunner } from '../../src/telemetry/otel';
 import { geminiEntry, geminiRunner, runTask, type RunRecord, type Task } from './run-task';
 
 const args = process.argv.slice(2);
@@ -53,6 +55,7 @@ const TASK_LIMIT: Record<string, string> = {
 };
 
 let breaker = loadBreaker();
+const tel = await startTelemetry();
 
 for (const task of tasks) {
   // Шар харнеса: circuit breaker вирішує, чи брати наступну задачу взагалі.
@@ -75,13 +78,17 @@ for (const task of tasks) {
     // не запуститься жодна команда приймання. Посилання (junction) — не копія.
     symlinkSync(MODULES, link, 'junction');
 
+    const span = startAgentSpan(tel.tracer, task, MODEL);
     const rec = runTask(task, {
-      runner,
+      runner: tracedRunner(tel.tracer, span, MODEL, runner),
+      check: tracedCheck(tel.tracer, span),
       agentPath: `gemini-cli ${MODEL}`,
       worktree: tree,
       outDir: 'runs',
       stamp,
+      traceId: tel.enabled ? span.spanContext().traceId : undefined,
     });
+    endAgentSpan(span, rec);
 
     // артефакт — у репозиторій; сира runs/ лишається в .gitignore
     const keep = join('docs', 'lab3', 'runs', `${task.id}-${stamp}`);
@@ -136,3 +143,5 @@ for (const task of tasks) {
     if (!existsSync(MODULES)) throw new Error('УВАГА: node_modules основної теки зникли — зупиняю чергу');
   }
 }
+
+await tel.shutdown();

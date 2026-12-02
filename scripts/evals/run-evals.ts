@@ -5,16 +5,19 @@
  *   $env:EVAL_K = "3"; npx tsx --env-file=.env.local scripts/evals/run-evals.ts docs/lab3/tasks.jsonl
  *   EVAL_BUCKET=regression — лише один кошик (так у CI); EVAL_ONLY=t-01,t-05 — лише ці задачі.
  *   EVAL_PAUSE_S — пауза між спробами (типово 45 с): безкоштовний рівень має ліміт токенів НА ХВИЛИНУ.
+ *   EVAL_LOG — інший файл журналу (типово docs/lab3/evals.jsonl).
  *
  * Продовження з місця зупинки: спроби, уже записані в журнал для цього банку, не повторюються.
  * 429 «на хвилину» — один повтор після паузи; удруге — спроба записується як провалена (exit_status quota).
  * 429 «добова квота» — прогін зупиняється: продовжувати означає 429 на кожній спробі (крок 03).
+ * Крок 06: кожна спроба трасується в Langfuse; trace_id — у run.json і в рядку журналу.
  */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync, symlinkSync, unlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { logStop } from '../../src/harness/stop';
+import { endAgentSpan, startAgentSpan, startTelemetry, tracedCheck, tracedRunner } from '../../src/telemetry/otel';
 import { geminiEntry, geminiRunner, runTask, type RunRecord, type Task } from '../harness/run-task';
 import { attemptPassed, grade } from './graders';
 import { summarize, type EvalLine } from './stats';
@@ -52,6 +55,7 @@ const tasks: Task[] = readFileSync(BANK, 'utf8')
   .filter((t) => ONLY_IDS.length === 0 || ONLY_IDS.includes(t.id));
 
 const runner = geminiRunner({ model: MODEL, policy: POLICY, entry: geminiEntry() });
+const tel = await startTelemetry();
 
 /** Одна спроба в чистому дереві: нове дерево й нова гілка на КОЖНУ спробу, потім обидва прибираються. */
 function attemptOnce(task: Task, attempt: number): RunRecord {
@@ -62,13 +66,18 @@ function attemptOnce(task: Task, attempt: number): RunRecord {
   git(['worktree', 'add', '-b', branch, tree, 'HEAD']);
   try {
     symlinkSync(MODULES, link, 'junction');
-    return runTask(task, {
-      runner,
+    const span = startAgentSpan(tel.tracer, task, MODEL);
+    const rec = runTask(task, {
+      runner: tracedRunner(tel.tracer, span, MODEL, runner),
+      check: tracedCheck(tel.tracer, span),
       agentPath: `gemini-cli ${MODEL}`,
       worktree: tree,
       outDir: 'runs/evals',
       stamp,
+      traceId: tel.enabled ? span.spanContext().traceId : undefined,
     });
+    endAgentSpan(span, rec);
+    return rec;
   } finally {
     if (existsSync(link)) unlinkSync(link);
     git(['worktree', 'remove', tree, '--force']);
@@ -141,4 +150,5 @@ console.log(`\nспроб записано зараз: ${lines.length}, усьо
 for (const r of summarize([...existing, ...lines], K)) {
   console.log(`${r.bucket.padEnd(10)} задач ${r.tasks} · pass@${K} ${(r.pass_at_k * 100).toFixed(0)}% · pass^${K} ${(r.pass_pow_k * 100).toFixed(0)}%`);
 }
+await tel.shutdown();
 if (stopped) process.exitCode = 3;

@@ -2,7 +2,7 @@
  * Шар прогону (Лабораторна 3, крок 03): власний цикл на AI SDK 7 зупиняється сам.
  * Задача свідомо потребує більше кроків, ніж дозволяє stepLimit(N): прочитати КОЖЕН файл теки
  * по одному і лише потім викликати finish. stopWhen — масив: зупинка, щойно спрацювала будь-яка умова.
- * Інструменти лише читають; запису немає.
+ * Інструменти лише читають; запису немає. Крок 06: прогін трасується, trace_id друкується.
  *
  *   $env:LLM_PROVIDER = "ollama"; npx tsx --env-file=.env.local scripts/harness/stop-demo.ts 3
  *   $env:STOP_DEMO_GOOGLE_MODEL = "gemini-3.5-flash-lite"; npx tsx --env-file=.env.local scripts/harness/stop-demo.ts 3
@@ -17,6 +17,7 @@ import { z } from 'zod';
 
 import { pickModel } from '../../src/agent/agent-aisdk';
 import { stepLimit } from '../../src/harness/stop';
+import { startTelemetry } from '../../src/telemetry/otel';
 
 const LIMIT = Number(process.argv[2] ?? 3);
 const DIR = 'src/rag';
@@ -45,17 +46,31 @@ const tools = {
 const override = process.env.STOP_DEMO_GOOGLE_MODEL;
 const model: LanguageModel = override !== undefined && override !== '' ? google(override) : pickModel();
 
+// Крок 06: інтеграція OpenTelemetry реєструється один раз; спани AI SDK стають дочірніми
+// до нашого кореневого — його traceId друкуємо, щоб знайти трасу в Langfuse.
+const tel = await startTelemetry();
 const started = Date.now();
-const result = await generateText({
-  model,
-  system: 'You are a careful code reader. Use exactly one tool call per step.',
-  prompt:
-    `List the files in ${DIR}, then read EVERY file one by one with read_file (one call per step), ` +
-    'and only after that call finish with a one-line summary of each file.',
-  tools,
-  // масив: зупиняємося, щойно спрацювала БУДЬ-ЯКА умова
-  stopWhen: [stepLimit(LIMIT, TASK_ID), hasToolCall('finish')],
+const { result, traceId } = await tel.tracer.startActiveSpan(`invoke_agent ${TASK_ID}`, { attributes: { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.agent.name': TASK_ID } }, async (root) => {
+  try {
+    const r = await generateText({
+      model,
+      system: 'You are a careful code reader. Use exactly one tool call per step.',
+      prompt:
+        `List the files in ${DIR}, then read EVERY file one by one with read_file (one call per step), ` +
+        'and only after that call finish with a one-line summary of each file.',
+      tools,
+      // масив: зупиняємося, щойно спрацювала БУДЬ-ЯКА умова
+      stopWhen: [stepLimit(LIMIT, TASK_ID), hasToolCall('finish')],
+      // телеметрія opt-out: тут її не вмикаємо, а підписуємо; вміст промптів і відповідей — не пишемо
+      telemetry: { functionId: TASK_ID, recordInputs: false, recordOutputs: false },
+    });
+    return { result: r, traceId: root.spanContext().traceId };
+  } finally {
+    root.end();
+  }
 });
+await tel.shutdown();
+console.log(`trace_id: ${tel.enabled ? traceId : '— (немає LANGFUSE_* у .env.local, трасування вимкнене)'}`);
 
 const calls = result.steps.flatMap((s) => s.toolCalls.map((c) => c.toolName));
 const finished = calls.includes('finish');

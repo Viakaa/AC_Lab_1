@@ -282,6 +282,8 @@ export interface RunOptions {
   readonly check?: (task: Task, cwd: string) => AcceptanceResult[];
   /** мітка часу теки; за замовчуванням Date.now() — повторний прогін не перезаписує попередній */
   readonly stamp?: number;
+  /** крок 06: traceId кореневого спану прогону (src/telemetry/otel.ts) */
+  readonly traceId?: string | undefined;
 }
 
 export function runTask(task: Task, opts: RunOptions): RunRecord {
@@ -333,7 +335,7 @@ export function runTask(task: Task, opts: RunOptions): RunRecord {
     cost_usd_estimate: meta.cost_usd_estimate,
     quota: quotaKind(res.stderr),
     budget_exceeded: meta.cost_usd_estimate === null ? null : meta.cost_usd_estimate > task.budget.max_usd,
-    trace_id: null, // ← крок 06
+    trace_id: opts.traceId ?? null, // крок 06: той самий id, що в Langfuse
     gates: {}, // ← крок 01
   };
   writeFileSync(join(dir, 'run.json'), `${JSON.stringify(record, null, 2)}\n`, 'utf8');
