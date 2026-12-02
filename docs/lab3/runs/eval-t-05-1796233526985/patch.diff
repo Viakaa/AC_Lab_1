@@ -1,0 +1,31 @@
+diff --git a/src/metrics.ts b/src/metrics.ts
+index 60ca497..7e38d8d 100644
+--- a/src/metrics.ts
++++ b/src/metrics.ts
+@@ -47,6 +47,26 @@ export function mean(values: readonly number[]): number {
+   return values.reduce((sum, v) => sum + v, 0) / values.length;
+ }
+ 
++export function median(values: readonly number[]): number {
++  if (values.length === 0) {
++    throw new RangeError('медіана порожнього переліку не визначена');
++  }
++  const sorted = [...values].sort((a, b) => a - b);
++  const mid = Math.floor(sorted.length / 2);
++  const val = sorted[mid];
++  if (val === undefined) {
++    throw new RangeError('медіана не визначена');
++  }
++  if (sorted.length % 2 !== 0) {
++    return val;
++  }
++  const prev = sorted[mid - 1];
++  if (prev === undefined) {
++    throw new RangeError('медіана не визначена');
++  }
++  return (prev + val) / 2;
++}
++
+ /**
+  * nDCG@k для НЕбінарної релевантності: `gains` — оцінка кожного документа (0, 1, 2…).
+  * Беріть лише тоді, коли ці оцінки у вас справді розставлені рукою.

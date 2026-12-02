@@ -1,0 +1,108 @@
+diff --git a/src/rag/bm25.ts b/src/rag/bm25.ts
+index f54ef57..bd8bb38 100644
+--- a/src/rag/bm25.ts
++++ b/src/rag/bm25.ts
+@@ -20,46 +20,82 @@ export function tokenize(text: string): string[] {
+   return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((t) => t.length > 1);
+ }
+ 
++/**
++ * Документ в індексі BM25 з підрахованою частотою термінів (TF) та довжиною.
++ */
++export interface Bm25Document {
++  readonly id: string;
++  readonly length: number;
++  readonly tf: Map<string, number>;
++}
++
++/**
++ * Індекс BM25, що містить список документів, частоти документів (DF), середню довжину та параметри.
++ */
+ export interface Bm25Index {
+-  readonly docs: { readonly id: string; readonly length: number; readonly tf: Map<string, number> }[];
++  readonly docs: readonly Bm25Document[];
+   readonly df: Map<string, number>;
+   readonly avgLength: number;
+   readonly options: Bm25Options;
+ }
+ 
+-export function buildBm25(input: readonly { id: string; text: string }[], options: Bm25Options = BM25): Bm25Index {
++/**
++ * Побудова індексу BM25 для набору вхідних текстів.
++ */
++export function buildBm25(
++  input: readonly { readonly id: string; readonly text: string }[],
++  options: Bm25Options = BM25
++): Bm25Index {
+   const df = new Map<string, number>();
+-  const docs = input.map(({ id, text }) => {
++  const docs: Bm25Document[] = input.map(({ id, text }) => {
+     const terms = tokenize(text);
+     const tf = new Map<string, number>();
+-    for (const t of terms) tf.set(t, (tf.get(t) ?? 0) + 1);
+-    for (const t of tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
++    for (const term of terms) {
++      tf.set(term, (tf.get(term) ?? 0) + 1);
++    }
++    for (const term of tf.keys()) {
++      df.set(term, (df.get(term) ?? 0) + 1);
++    }
+     return { id, length: terms.length, tf };
+   });
+-  const avgLength = docs.reduce((s, d) => s + d.length, 0) / (docs.length || 1);
++
++  const totalLength = docs.reduce((sum, doc) => sum + doc.length, 0);
++  const avgLength = totalLength / (docs.length || 1);
++
+   return { docs, df, avgLength, options };
+ }
+ 
+-export function searchBm25(index: Bm25Index, query: string, topK = 20): { id: string; score: number }[] {
++/**
++ * Пошук за алгоритмом BM25 у створеному індексі за запитом.
++ */
++export function searchBm25(
++  index: Bm25Index,
++  query: string,
++  topK = 20
++): { id: string; score: number }[] {
+   const { k1, b } = index.options;
+-  const N = index.docs.length;
+-  const terms = tokenize(query);
++  const docCount = index.docs.length;
++  const queryTerms = tokenize(query);
+ 
+   return index.docs
+-    .map((d) => {
++    .map((doc) => {
+       let score = 0;
+-      for (const t of terms) {
+-        const f = d.tf.get(t);
+-        if (f === undefined) continue;
+-        const n = index.df.get(t) ?? 0;
+-        const idf = Math.log(1 + (N - n + 0.5) / (n + 0.5));
+-        score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * d.length) / index.avgLength)));
++      for (const term of queryTerms) {
++        const freq = doc.tf.get(term);
++        if (freq === undefined) continue;
++
++        const docFreq = index.df.get(term) ?? 0;
++        const idf = Math.log(1 + (docCount - docFreq + 0.5) / (docFreq + 0.5));
++        const numerator = freq * (k1 + 1);
++        const denominator = freq + k1 * (1 - b + (b * doc.length) / index.avgLength);
++
++        score += idf * (numerator / denominator);
+       }
+-      return { id: d.id, score };
++      return { id: doc.id, score };
+     })
+     // 0 означає «жодного слова запиту немає» — такий фрагмент у список не йде взагалі
+-    .filter((r) => r.score > 0)
++    .filter((result) => result.score > 0)
+     // другий ключ сортування — id: інакше порядок рівних балів залежить від збірки
+-    .sort((a, b2) => b2.score - a.score || a.id.localeCompare(b2.id))
++    .sort((a, bResult) => bResult.score - a.score || a.id.localeCompare(bResult.id))
+     .slice(0, topK);
+-}
+\ No newline at end of file
++}

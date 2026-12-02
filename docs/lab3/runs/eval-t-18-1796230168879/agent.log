@@ -1,0 +1,20 @@
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+Ripgrep is not available. Falling back to GrepTool.
+(node:20244) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{
+  "session_id": "08e6235b-a826-4297-9aab-d03ce6369edb",
+  "error": {
+    "type": "FatalTurnLimitedError",
+    "message": "Reached max session turns for this session. Increase the number of turns by specifying maxSessionTurns in settings.json.",
+    "code": 53
+  }
+}
+[ERROR] {
+  "session_id": "08e6235b-a826-4297-9aab-d03ce6369edb",
+  "error": {
+    "type": "FatalTurnLimitedError",
+    "message": "Reached max session turns for this session. Increase the number of turns by specifying maxSessionTurns in settings.json.",
+    "code": 53
+  }
+}

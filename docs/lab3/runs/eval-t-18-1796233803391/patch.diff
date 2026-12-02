@@ -1,0 +1,118 @@
+diff --git a/src/rag/bm25.ts b/src/rag/bm25.ts
+index f54ef57..8491785 100644
+--- a/src/rag/bm25.ts
++++ b/src/rag/bm25.ts
+@@ -5,61 +5,96 @@
+  * k1 = 1,2 і b = 0,75 — ті самі значення, що жорстко зашиті у функції bm25()
+  * SQLite FTS5. Ми їх НЕ підбирали: це загальноприйнятий відправний пункт.
+  */
++
++/** Configuration options for BM25 ranking. */
+ export interface Bm25Options {
+   readonly k1: number;
+   readonly b: number;
+ }
+ 
++/** Default BM25 parameters (k1 = 1.2, b = 0.75). */
+ export const BM25: Bm25Options = { k1: 1.2, b: 0.75 };
+ 
+ /**
+- * Токенізація: \w у JavaScript НЕ бачить кирилиці, тому \p{L} і \p{N} з прапорцем u.
+- * Стемінгу немає: «mock» і «mocking» — різні терміни. Це відома межа (retrieval.md, розділ 7).
++ * Tokenization: JavaScript \p{L} and \p{N} with the 'u' flag support Unicode (including Cyrillic).
++ * No stemming: 'mock' and 'mocking' are distinct terms (retrieval.md, section 7).
+  */
+ export function tokenize(text: string): string[] {
+   return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((t) => t.length > 1);
+ }
+ 
++/** Processed document representation in the BM25 index. */
++export interface Bm25Doc {
++  readonly id: string;
++  readonly length: number;
++  readonly tf: Map<string, number>;
++}
++
++/** BM25 search index containing documents, document frequencies, average length, and options. */
+ export interface Bm25Index {
+-  readonly docs: { readonly id: string; readonly length: number; readonly tf: Map<string, number> }[];
++  readonly docs: readonly Bm25Doc[];
+   readonly df: Map<string, number>;
+   readonly avgLength: number;
+   readonly options: Bm25Options;
+ }
+ 
+-export function buildBm25(input: readonly { id: string; text: string }[], options: Bm25Options = BM25): Bm25Index {
++/**
++ * Builds a BM25 search index from a collection of documents.
++ */
++export function buildBm25(
++  input: readonly { readonly id: string; readonly text: string }[],
++  options: Bm25Options = BM25
++): Bm25Index {
+   const df = new Map<string, number>();
+-  const docs = input.map(({ id, text }) => {
++  const docs: Bm25Doc[] = input.map(({ id, text }) => {
+     const terms = tokenize(text);
+     const tf = new Map<string, number>();
+-    for (const t of terms) tf.set(t, (tf.get(t) ?? 0) + 1);
+-    for (const t of tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
++    for (const t of terms) {
++      tf.set(t, (tf.get(t) ?? 0) + 1);
++    }
++    const uniqueTerms = new Set(terms);
++    for (const t of uniqueTerms) {
++      df.set(t, (df.get(t) ?? 0) + 1);
++    }
+     return { id, length: terms.length, tf };
+   });
+-  const avgLength = docs.reduce((s, d) => s + d.length, 0) / (docs.length || 1);
++
++  const avgLength = docs.length > 0 ? docs.reduce((s, d) => s + d.length, 0) / docs.length : 0;
+   return { docs, df, avgLength, options };
+ }
+ 
+-export function searchBm25(index: Bm25Index, query: string, topK = 20): { id: string; score: number }[] {
++/**
++ * Performs BM25 keyword search over the index, returning top-k matching document IDs and scores.
++ */
++export function searchBm25(
++  index: Bm25Index,
++  query: string,
++  topK = 20
++): { id: string; score: number }[] {
+   const { k1, b } = index.options;
+   const N = index.docs.length;
+   const terms = tokenize(query);
+ 
++  if (terms.length === 0 || N === 0) {
++    return [];
++  }
++
+   return index.docs
+     .map((d) => {
+       let score = 0;
+       for (const t of terms) {
+         const f = d.tf.get(t);
+-        if (f === undefined) continue;
++        if (f === undefined) {
++          continue;
++        }
+         const n = index.df.get(t) ?? 0;
+-        const idf = Math.log(1 + (N - n + 0.5) / (n + 0.5));
+-        score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * d.length) / index.avgLength)));
++        // IDF with protection against negative values
++        const idf = Math.max(0, Math.log(1 + (N - n + 0.5) / (n + 0.5)));
++        score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * d.length) / (index.avgLength || 1))));
+       }
+       return { id: d.id, score };
+     })
+-    // 0 означає «жодного слова запиту немає» — такий фрагмент у список не йде взагалі
+     .filter((r) => r.score > 0)
+-    // другий ключ сортування — id: інакше порядок рівних балів залежить від збірки
+-    .sort((a, b2) => b2.score - a.score || a.id.localeCompare(b2.id))
++    .sort((a, docB) => docB.score - a.score || a.id.localeCompare(docB.id))
+     .slice(0, topK);
+-}
+\ No newline at end of file
++}

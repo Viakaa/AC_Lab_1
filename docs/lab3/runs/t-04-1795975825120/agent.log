@@ -1,0 +1,91 @@
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+Ripgrep is not available. Falling back to GrepTool.
+Attempt 1 failed. Retrying with backoff... Error: exception TypeError: fetch failed sending request
+    at file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:279296:13
+    at async Models.generateContentStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:280317:16)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:333259:18
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:300927:22
+    at async retryWithBackoff (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:329498:22)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351780:28)
+    at async GeminiChat.streamWithRetries (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351440:28)
+    at async Turn.run (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:352591:24)
+    at async GeminiClient.processTurn (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367237:22)
+    at async GeminiClient.sendMessageStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367334:14)
+Attempt 2 failed. Retrying with backoff... Error: exception TypeError: fetch failed sending request
+    at file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:279296:13
+    at async Models.generateContentStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:280317:16)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:333259:18
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:300927:22
+    at async retryWithBackoff (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:329498:22)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351780:28)
+    at async GeminiChat.streamWithRetries (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351440:28)
+    at async Turn.run (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:352591:24)
+    at async GeminiClient.processTurn (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367237:22)
+    at async GeminiClient.sendMessageStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367334:14)
+Attempt 3 failed with status 503. Retrying with backoff... _ApiError: {"error":{"message":"{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n","code":503,"status":"Service Unavailable"}}
+    at throwErrorIfNotOK (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:279458:24)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:279221:7
+    at async Models.generateContentStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:280317:16)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:333259:18
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:300927:22
+    at async retryWithBackoff (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:329498:22)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351780:28)
+    at async GeminiChat.streamWithRetries (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351440:28)
+    at async Turn.run (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:352591:24) {
+  status: 503
+}
+Attempt 4 failed. Retrying with backoff... Error: exception TypeError: fetch failed sending request
+    at file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:279296:13
+    at async Models.generateContentStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:280317:16)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:333259:18
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:300927:22
+    at async retryWithBackoff (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:329498:22)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351780:28)
+    at async GeminiChat.streamWithRetries (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351440:28)
+    at async Turn.run (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:352591:24)
+    at async GeminiClient.processTurn (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367237:22)
+    at async GeminiClient.sendMessageStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367334:14)
+Attempt 5 failed with status 503. Retrying with backoff... _ApiError: {"error":{"message":"{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n","code":503,"status":"Service Unavailable"}}
+    at throwErrorIfNotOK (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:279458:24)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:279221:7
+    at async Models.generateContentStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:280317:16)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:333259:18
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:300927:22
+    at async retryWithBackoff (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:329498:22)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351780:28)
+    at async GeminiChat.streamWithRetries (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351440:28)
+    at async Turn.run (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:352591:24) {
+  status: 503
+}
+Error when talking to Gemini API Full report available at: C:\Users\viket\AppData\Local\Temp\gemini-client-error-Turn.run-sendMessageStream-2026-11-29T18-15-10-328Z.json TerminalQuotaError: You have exhausted your daily quota on this model.
+    at classifyGoogleError (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:328763:16)
+    at retryWithBackoff (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:329521:29)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351780:28)
+    at async GeminiChat.streamWithRetries (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:351440:28)
+    at async Turn.run (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:352591:24)
+    at async GeminiClient.processTurn (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367237:22)
+    at async GeminiClient.sendMessageStream (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-4UW3VJTT.js:367334:14)
+    at async file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/gemini-7FHLRHNN.js:14388:26
+    at async main (file:///C:/Users/viket/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/gemini-7FHLRHNN.js:19883:5) {
+  cause: {
+    code: 429,
+    message: 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n' +
+      '* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\n' +
+      'Please retry in 13h44m50.134892261s.',
+    details: [ [Object], [Object], [Object] ]
+  },
+  retryDelayMs: undefined,
+  reason: undefined,
+  status: 429
+}
+{
+  "session_id": "f53511fb-7ddd-42dc-bac1-d40209eaf97a",
+  "error": {
+    "type": "Error",
+    "message": "You have exhausted your daily quota on this model.",
+    "code": 429
+  }
+}

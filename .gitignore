@@ -35,3 +35,6 @@ Thumbs.db
 .gemini/
 # Посилання на node_modules у дереві прогону: на Linux (CI) це symlink, а `node_modules/` збігається лише з текою
 node_modules
+
+# Журнал агента — доказ для errors.md, тож у docs/lab3/runs/ він комітиться
+!docs/lab3/runs/**/agent.log
