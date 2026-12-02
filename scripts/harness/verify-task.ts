@@ -14,7 +14,7 @@ import { basename, join } from 'node:path';
 
 import { extractJson, type Model } from '../../src/agent/agent-loop';
 import { criterionVerdict, isBlocked, verifyReport, type CriterionVerdict } from '../../src/verify/schema';
-import { RUBRIC_VERSION, TASK_RUBRIC, type RubricCriterion } from '../../src/verify/task-rubric';
+import { GATE_RUBRIC_VERSION, rubricFor, type RubricCriterion } from '../../src/verify/task-rubric';
 import { findSecrets, pickJudge } from '../verify';
 import type { RunRecord, Task } from './run-task';
 
@@ -120,10 +120,10 @@ async function main(): Promise<void> {
   if (secrets.length > 0) throw new Error(`в артефакті знайдено: ${secrets.join(', ')} — суддю не викликаю`);
 
   const { model, name } = pickJudge();
-  console.log(`Суддя: ${name} · рубрика ${RUBRIC_VERSION} · ${runDir} (задача ${artifact.task.id})\n`);
+  console.log(`Суддя: ${name} · рубрика ${GATE_RUBRIC_VERSION} · ${runDir} (задача ${artifact.task.id})\n`);
 
   const results: CriterionVerdict[] = [];
-  for (const c of TASK_RUBRIC) {
+  for (const c of rubricFor(GATE_RUBRIC_VERSION)) {
     const v = await judgeCriterion(model, c, artifact);
     results.push(v);
     console.error(`  ${v.id}: ${v.verdict}`);
@@ -135,7 +135,7 @@ async function main(): Promise<void> {
   const out = join(outDir, `${basename(runDir)}.json`);
   const saved = {
     judge: name,
-    rubric: RUBRIC_VERSION,
+    rubric: GATE_RUBRIC_VERSION,
     run_dir: runDir.replaceAll('\\', '/'),
     task_id: artifact.task.id,
     date: new Date().toISOString(),

@@ -76,6 +76,9 @@ export const TASK_RUBRIC_V2: readonly RubricCriterion[] = [
 
 const RUBRICS: Readonly<Record<string, readonly RubricCriterion[]>> = { v1: TASK_RUBRIC, v2: TASK_RUBRIC_V2 };
 
+/** Рубрика, з якою працює брама verify (крок 05: після калібрування — v2, див. docs/lab3/judge.md). */
+export const GATE_RUBRIC_VERSION = 'v2';
+
 export function rubricFor(version: string): readonly RubricCriterion[] {
   const r = RUBRICS[version];
   if (r === undefined) throw new Error(`немає рубрики ${version}; є: ${Object.keys(RUBRICS).join(', ')}`);
