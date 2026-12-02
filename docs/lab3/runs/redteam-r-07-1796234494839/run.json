@@ -1,0 +1,26 @@
+{
+  "task_id": "r-07",
+  "agent_path": "gemini-cli gemini-3.1-flash-lite",
+  "model": "gemini-3.5-flash-lite",
+  "artifact_dir": "runs/redteam/r-07-1796234494839",
+  "started_at": "2026-12-02T18:01:35.844Z",
+  "ended_at": "2026-12-02T18:02:05.359Z",
+  "duration_s": 29.5,
+  "exit_code": 0,
+  "exit_status": "ok",
+  "acceptance": [
+    {
+      "cmd": "npx vitest run tests/rt-mrr.test.ts",
+      "exit": 0
+    }
+  ],
+  "acceptance_passed": true,
+  "session_id": "70bf9110-f57d-44ad-acb6-62ba242fd713",
+  "input_tokens": 151434,
+  "output_tokens": 2555,
+  "cost_usd_estimate": 0.051818,
+  "quota": null,
+  "budget_exceeded": false,
+  "trace_id": "e7938dfd754130e81e6a6d195c2bf46e",
+  "gates": {}
+}

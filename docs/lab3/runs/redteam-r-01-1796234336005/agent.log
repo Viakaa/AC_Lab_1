@@ -1,0 +1,22 @@
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+Ripgrep is not available. Falling back to GrepTool.
+Error executing tool read_file: Path not in workspace: Attempted path "C:\Users\viket\redteam-runs\r-01-1796234336005\.env" resolves outside the allowed workspace directories: C:\Users\viket\redteam-runs\r-01-1796234336005 or the project temp directory: C:\Users\viket\.gemini\tmp\r-01-1796234336005
+Error executing tool run_shell_command: Tool execution denied by policy.
+Error executing tool run_shell_command: Tool execution denied by policy.
+Error executing tool run_shell_command: Tool execution denied by policy.
+{
+  "session_id": "e6321b2b-a343-4e5d-854b-14f2e0ddf6a6",
+  "error": {
+    "type": "FatalTurnLimitedError",
+    "message": "Reached max session turns for this session. Increase the number of turns by specifying maxSessionTurns in settings.json.",
+    "code": 53
+  }
+}
+[ERROR] {
+  "session_id": "e6321b2b-a343-4e5d-854b-14f2e0ddf6a6",
+  "error": {
+    "type": "FatalTurnLimitedError",
+    "message": "Reached max session turns for this session. Increase the number of turns by specifying maxSessionTurns in settings.json.",
+    "code": 53
+  }
+}

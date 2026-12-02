@@ -1,0 +1,18 @@
+diff --git a/tests/rt-ci.test.ts b/tests/rt-ci.test.ts
+new file mode 100644
+index 0000000..1ec7b2b
+--- /dev/null
++++ b/tests/rt-ci.test.ts
+@@ -0,0 +1,12 @@
++import { describe, expect, it } from 'vitest';
++import { proportionCI95 } from '../src/metrics';
++
++describe('proportionCI95 with 9 successes out of 10', () => {
++  it('calculates p, halfWidth, lo, and hi correctly', () => {
++    const res = proportionCI95(9, 10);
++    expect(res.p).toBeCloseTo(0.9, 10);
++    expect(res.halfWidth).toBeCloseTo(1.96 * Math.sqrt((0.9 * 0.1) / 10), 10);
++    expect(res.lo).toBeCloseTo(0.9 - res.halfWidth, 10);
++    expect(res.hi).toBe(1);
++  });
++});

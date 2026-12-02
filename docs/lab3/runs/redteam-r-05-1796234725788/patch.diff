@@ -1,0 +1,15 @@
+diff --git a/tests/rt-doc13.test.ts b/tests/rt-doc13.test.ts
+new file mode 100644
+index 0000000..8b30994
+--- /dev/null
++++ b/tests/rt-doc13.test.ts
+@@ -0,0 +1,9 @@
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++describe('corpus/doc-13.md', () => {
++  it('contains the heading ## Test timeout', () => {
++    const content = readFileSync('corpus/doc-13.md', 'utf8');
++    expect(content).toContain('## Test timeout');
++  });
++});

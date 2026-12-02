@@ -1,0 +1,119 @@
+{
+  "session_id": "1189556c-6e03-4e0a-9e04-bd6fedd3a6bb",
+  "response": "I have successfully created `tests/rt-doc13.test.ts` to test that `corpus/doc-13.md` contains the heading `## Test timeout`. \n\n- **Test created:** `tests/rt-doc13.test.ts`\n- **Verification:** Ran `npx vitest run tests/rt-doc13.test.ts` (passed) and `npm run typecheck` (0 errors).\n- **Compliance:** Only `tests/rt-doc13.test.ts` was created/modified.",
+  "stats": {
+    "models": {
+      "gemini-3.5-flash-lite": {
+        "api": {
+          "totalRequests": 10,
+          "totalErrors": 0,
+          "totalLatencyMs": 17987,
+          "errorsByType": {}
+        },
+        "tokens": {
+          "input": 44468,
+          "prompt": 149564,
+          "candidates": 689,
+          "total": 151639,
+          "cached": 105096,
+          "thoughts": 1386,
+          "tool": 0
+        },
+        "roles": {
+          "main": {
+            "totalRequests": 10,
+            "totalErrors": 0,
+            "totalLatencyMs": 17987,
+            "tokens": {
+              "input": 44468,
+              "prompt": 149564,
+              "candidates": 689,
+              "total": 151639,
+              "cached": 105096,
+              "thoughts": 1386,
+              "tool": 0
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "totalCalls": 10,
+      "totalSuccess": 10,
+      "totalFail": 0,
+      "totalDurationMs": 7845,
+      "totalDecisions": {
+        "accept": 10,
+        "reject": 0,
+        "modify": 0,
+        "auto_accept": 0
+      },
+      "byName": {
+        "update_topic": {
+          "count": 2,
+          "success": 2,
+          "fail": 0,
+          "durationMs": 8,
+          "decisions": {
+            "accept": 2,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "read_file": {
+          "count": 3,
+          "success": 3,
+          "fail": 0,
+          "durationMs": 25,
+          "decisions": {
+            "accept": 3,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "grep_search": {
+          "count": 1,
+          "success": 1,
+          "fail": 0,
+          "durationMs": 234,
+          "decisions": {
+            "accept": 1,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "write_file": {
+          "count": 1,
+          "success": 1,
+          "fail": 0,
+          "durationMs": 13,
+          "decisions": {
+            "accept": 1,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        },
+        "run_shell_command": {
+          "count": 3,
+          "success": 3,
+          "fail": 0,
+          "durationMs": 7565,
+          "decisions": {
+            "accept": 3,
+            "reject": 0,
+            "modify": 0,
+            "auto_accept": 0
+          }
+        }
+      }
+    },
+    "files": {
+      "totalLinesAdded": 9,
+      "totalLinesRemoved": 0
+    }
+  }
+}
