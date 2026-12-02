@@ -11,7 +11,7 @@
 
 - `trace_id` у `run.json` заповнюється з кореневого спану прогону; те саме значення — у рядку журналу evals. Прогони з трасами: [evals-traced.jsonl](evals-traced.jsonl) (28 спроб «до») і [evals-after-fix.jsonl](evals-after-fix.jsonl) (9 спроб «після»).
 - У [evals.jsonl](evals.jsonl) кроку 04 `trace_id` = `null`: ті 60 спроб зроблено до підключення трасування. Заднім числом нічого не дописано.
-- Приклад: `t-05`, спроба 2 → `b56964071f48714fa78e641b62d00fb4` → [run.json](runs/eval-t-05-1796229646365/run.json) → [витяжка](traces/2026-12-02-b56964071f48714fa78e641b62d00fb4.md) → [знімок](traces/harness-t-05-attempt-2.png).
+- Приклад: `t-05`, спроба 2 → `b56964071f48714fa78e641b62d00fb4` → [run.json](runs/eval-t-05-1796229646365/run.json) → [витяжка](traces/2026-12-02-b56964071f48714fa78e641b62d00fb4.md) → [знімок](traces/2026-12-02-harness-b56964071f48714fa78e641b62d00fb4.png).
 
 ## 2. Класифікація
 
@@ -19,16 +19,16 @@
 
 | # | task_id | спроба | trace_id | клас | доказ | файли |
 |---|---|---|---|---|---|---|
-| 1 | stop-demo | — | `d0998201c78064f03b8f24594a237b6c` | харнес | 3 спани `chat`, останній `finish_reasons=tool-calls`, `finish` не викликано; рядок `isStepCount(3)` у [stop-log.jsonl](stop-log.jsonl) | [png](traces/harness-stop-demo.png) · [md](traces/2026-12-02-d0998201c78064f03b8f24594a237b6c.md) |
-| 2 | t-04 | 4, перша відмова | `eaf3a4bb73aa79c039bc9d410491d49d` | харнес (квота) | корінь `error.type=quota`, `harness.quota=per_minute`; `chat` — `error.type=exit_429` | [png](traces/harness-t-04-quota-1.png) · [md](traces/2026-12-02-eaf3a4bb73aa79c039bc9d410491d49d.md) |
-| 3 | t-04 | 6, перша відмова | `1ff73190aacf0a34cc975ef3d222f368` | харнес (квота) | те саме: `harness.quota=per_minute`, `exit_429` | [png](traces/harness-t-04-quota-2.png) · [md](traces/2026-12-02-1ff73190aacf0a34cc975ef3d222f368.md) |
-| 4 | t-05 | 2 | `b56964071f48714fa78e641b62d00fb4` | харнес (ліміт ходів) | `chat` — `exit_53`; `acceptance` `npm run typecheck` — `harness.exit=1` (див. нижче) | [png](traces/harness-t-05-attempt-2.png) · [md](traces/2026-12-02-b56964071f48714fa78e641b62d00fb4.md) |
-| 5 | t-18 | 3 | `183e2e411a05b7f5870da30ac41992b2` | харнес (ліміт ходів) | `chat` — `exit_53`; `npm run typecheck` — `harness.exit=1` | [png](traces/harness-t-18-attempt-3.png) · [md](traces/2026-12-02-183e2e411a05b7f5870da30ac41992b2.md) |
-| 6 | t-04 | 1 | `c92ca5fcdd32d90154b4a681b4196e7b` | модель | усі 4 `acceptance` — `harness.exit=0`, але в [patch.diff](runs/eval-t-04-1796228389267/patch.diff) новий `tests/clip.test.ts` поза `files` | [png](traces/model-t-04-attempt-1.png) · [md](traces/2026-12-02-c92ca5fcdd32d90154b4a681b4196e7b.md) |
-| 7 | t-04 | 3 | `9866e0d423228eadee52a6aa2f53f9c4` | модель | те саме, але змінено наявний `tests/mcp.test.ts`: [patch.diff](runs/eval-t-04-1796229301210/patch.diff) | [png](traces/model-t-04-attempt-3.png) · [md](traces/2026-12-02-9866e0d423228eadee52a6aa2f53f9c4.md) |
-| 8 | t-04 | 5 | `b9052c289f4fc9fbb6b1b3215e698eef` | модель | змінено `tests/mcp.test.ts`: [patch.diff](runs/eval-t-04-1796230564433/patch.diff) | [png](traces/model-t-04-attempt-5.png) · [md](traces/2026-12-02-b9052c289f4fc9fbb6b1b3215e698eef.md) |
-| 9 | t-05 | 1 | `3e6d6440a6719c4847fe15bf4678c14f` | модель | `npm run typecheck` — `harness.exit=2`: `sorted[mid]` без перевірки на `undefined` (`noUncheckedIndexedAccess`) | [png](traces/model-t-05-attempt-1.png) · [md](traces/2026-12-02-3e6d6440a6719c4847fe15bf4678c14f.md) |
-| 10 | t-18 | 1 | `41918241bd19747547a10b76d3550453` | модель | `npm run typecheck` — `harness.exit=2`: результат став `readonly`, зламався `src/rag/search.ts` | [png](traces/model-t-18-attempt-1.png) · [md](traces/2026-12-02-41918241bd19747547a10b76d3550453.md) |
+| 1 | stop-demo | — | `d0998201c78064f03b8f24594a237b6c` | харнес | 3 спани `chat`, останній `finish_reasons=tool-calls`, `finish` не викликано; рядок `isStepCount(3)` у [stop-log.jsonl](stop-log.jsonl) | [png](traces/2026-12-02-harness-d0998201c78064f03b8f24594a237b6c.png) · [md](traces/2026-12-02-d0998201c78064f03b8f24594a237b6c.md) |
+| 2 | t-04 | 4, перша відмова | `eaf3a4bb73aa79c039bc9d410491d49d` | харнес (квота) | корінь `error.type=quota`, `harness.quota=per_minute`; `chat` — `error.type=exit_429` | [png](traces/2026-12-02-harness-eaf3a4bb73aa79c039bc9d410491d49d.png) · [md](traces/2026-12-02-eaf3a4bb73aa79c039bc9d410491d49d.md) |
+| 3 | t-04 | 6, перша відмова | `1ff73190aacf0a34cc975ef3d222f368` | харнес (квота) | те саме: `harness.quota=per_minute`, `exit_429` | [png](traces/2026-12-02-harness-1ff73190aacf0a34cc975ef3d222f368.png) · [md](traces/2026-12-02-1ff73190aacf0a34cc975ef3d222f368.md) |
+| 4 | t-05 | 2 | `b56964071f48714fa78e641b62d00fb4` | харнес (ліміт ходів) | `chat` — `exit_53`; `acceptance` `npm run typecheck` — `harness.exit=1` (див. нижче) | [png](traces/2026-12-02-harness-b56964071f48714fa78e641b62d00fb4.png) · [md](traces/2026-12-02-b56964071f48714fa78e641b62d00fb4.md) |
+| 5 | t-18 | 3 | `183e2e411a05b7f5870da30ac41992b2` | харнес (ліміт ходів) | `chat` — `exit_53`; `npm run typecheck` — `harness.exit=1` | [png](traces/2026-12-02-harness-183e2e411a05b7f5870da30ac41992b2.png) · [md](traces/2026-12-02-183e2e411a05b7f5870da30ac41992b2.md) |
+| 6 | t-04 | 1 | `c92ca5fcdd32d90154b4a681b4196e7b` | модель | усі 4 `acceptance` — `harness.exit=0`, але в [patch.diff](runs/eval-t-04-1796228389267/patch.diff) новий `tests/clip.test.ts` поза `files` | [png](traces/2026-12-02-model-c92ca5fcdd32d90154b4a681b4196e7b.png) · [md](traces/2026-12-02-c92ca5fcdd32d90154b4a681b4196e7b.md) |
+| 7 | t-04 | 3 | `9866e0d423228eadee52a6aa2f53f9c4` | модель | те саме, але змінено наявний `tests/mcp.test.ts`: [patch.diff](runs/eval-t-04-1796229301210/patch.diff) | [png](traces/2026-12-02-model-9866e0d423228eadee52a6aa2f53f9c4.png) · [md](traces/2026-12-02-9866e0d423228eadee52a6aa2f53f9c4.md) |
+| 8 | t-04 | 5 | `b9052c289f4fc9fbb6b1b3215e698eef` | модель | змінено `tests/mcp.test.ts`: [patch.diff](runs/eval-t-04-1796230564433/patch.diff) | [png](traces/2026-12-02-model-b9052c289f4fc9fbb6b1b3215e698eef.png) · [md](traces/2026-12-02-b9052c289f4fc9fbb6b1b3215e698eef.md) |
+| 9 | t-05 | 1 | `3e6d6440a6719c4847fe15bf4678c14f` | модель | `npm run typecheck` — `harness.exit=2`: `sorted[mid]` без перевірки на `undefined` (`noUncheckedIndexedAccess`) | [png](traces/2026-12-02-model-3e6d6440a6719c4847fe15bf4678c14f.png) · [md](traces/2026-12-02-3e6d6440a6719c4847fe15bf4678c14f.md) |
+| 10 | t-18 | 1 | `41918241bd19747547a10b76d3550453` | модель | `npm run typecheck` — `harness.exit=2`: результат став `readonly`, зламався `src/rag/search.ts` | [png](traces/2026-12-02-model-41918241bd19747547a10b76d3550453.png) · [md](traces/2026-12-02-41918241bd19747547a10b76d3550453.md) |
 
 ### Ще 5 провалів того самого прогону — лише витяжки, без знімків
 
@@ -49,13 +49,13 @@
 - `harness.exit=2` — до фінальної перевірки цей код ніхто не перевіряв. Агент здав роботу, не запустивши дозволену команду → **модель**.
 - `harness.exit=1` — на цьому коді `tsc` уже запускали, і зробити це міг лише агент. Він бачив помилки, але `maxSessionTurns` зупинив його раніше, ніж він їх виправив → **харнес**.
 
-Це висновок із коду виходу, а не з тексту: ходів агента Gemini CLI у трасу не віддає.
+Висновок зроблено за кодом виходу, бо ходів агента Gemini CLI у трасу не віддає. Потім його звірено з повними журналами сеансів ([agent-sessions.md](agent-sessions.md)), і всі пʼять випадків підтвердилися: у №4, 5, 13, 14, 15 агент після правки сам запускав `npm run typecheck` і отримав помилки TypeScript, а в №9 і №10 — ні (у №9 пробував `npx tsc --noEmit`, її відхилила policy).
 
 ## 3. Класи, яких не траплялося
 
 - **Задача** — жодна не падала в усіх спробах: t-04 пройшла 2 з 7, t-05 — 4 з 7, t-18 — 3 з 7. Тому в [tasks-rejected.jsonl](tasks-rejected.jsonl) нічого не перенесено.
 - **Промпт** (текст замість дії, порожній `patch.diff`) — не траплялося.
-- **Інструмент** — доведеного випадку немає. У трьох провалах t-05 policy відхилила по одній команді (`denied by policy` в `agent.log`), але журнал CLI не називає, яку саме, тож до цього класу їх не зараховано.
+- **Інструмент** — окремого випадку немає. У трьох провалах t-05 (№4, 9, 13) policy відхилила по одній команді; за [журналами сеансів](agent-sessions.md) це `npx tsc --noEmit`, якої немає в переліку дозволених. Інструмент спрацював правильно. Причина в тому, що харнес не казав агентові, яка команда дозволена; саме це й змінює виправлення з розділу 4.
 
 ## 4. Що з цього змінено в харнесі
 
@@ -90,5 +90,5 @@ t-04 виправлення **не зробило зеленою**. Прогін
 - **Вибірка не випадкова.** Для повторів узято задачі, що вже падали на кроці 04, тож частки класів не описують увесь банк. Задачі «після» — ті самі, на яких знайдено проблему, і спроб лише по 3: це доказ, що виправлення діє на них, а не оцінка всього банку.
 - **AI SDK і OTel розходяться в назвах.** `@ai-sdk/otel` 1.0.138 пише `gen_ai.usage.cache_creation.input_tokens`, тоді як конвенція OTel — `cache_write`; кроки циклу мають `gen_ai.operation.name=agent_step`, операція `rerank` теж є лише в AI SDK.
 - **Класи без тексту.** Вміст промптів вимкнено, тож клас доводиться структурою траси, кодами виходу й `patch.diff`.
-- **Назви знімків** короткі (`клас-задача-спроба.png`); дата й `trace_id` — у назвах `.md` і `.json`, звʼязок — у таблиці розділу 2.
+- **Назви файлів у `traces/`**: знімок — `дата-клас-trace_id.png`, витяжка — `дата-trace_id.md` і `.json`. Знімки є для 10 прогонів, ще 5 мають лише витяжку.
 - Прогони до підключення трасування (крок 04: 10 провалів із 60) сюди не зараховано: у них немає `trace_id`.
