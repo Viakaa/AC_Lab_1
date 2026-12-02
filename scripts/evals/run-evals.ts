@@ -6,7 +6,8 @@
  *   EVAL_BUCKET=regression — лише один кошик (так у CI); EVAL_ONLY=t-01,t-05 — лише ці задачі.
  *   EVAL_PAUSE_S — пауза між спробами (типово 45 с): безкоштовний рівень має ліміт токенів НА ХВИЛИНУ.
  *
- * 429 «на хвилину» — спробу повторюємо після паузи (до 3 разів), а не рахуємо провалом агента.
+ * Продовження з місця зупинки: спроби, уже записані в журнал для цього банку, не повторюються.
+ * 429 «на хвилину» — один повтор після паузи; удруге — спроба записується як провалена (exit_status quota).
  * 429 «добова квота» — прогін зупиняється: продовжувати означає 429 на кожній спробі (крок 03).
  */
 import { execFileSync } from 'node:child_process';
@@ -43,7 +44,7 @@ const read = (dir: string, name: string): string => {
 };
 
 const tasks: Task[] = readFileSync(BANK, 'utf8')
-  .replace(/^﻿/, '')
+  .replace(/^\uFEFF/, '')
   .split(/\r?\n/)
   .filter((l) => l.trim() !== '')
   .map((l) => JSON.parse(l) as Task)
@@ -61,7 +62,13 @@ function attemptOnce(task: Task, attempt: number): RunRecord {
   git(['worktree', 'add', '-b', branch, tree, 'HEAD']);
   try {
     symlinkSync(MODULES, link, 'junction');
-    return runTask(task, { runner, agentPath: `gemini-cli ${MODEL}`, worktree: tree, outDir: 'runs/evals', stamp });
+    return runTask(task, {
+      runner,
+      agentPath: `gemini-cli ${MODEL}`,
+      worktree: tree,
+      outDir: 'runs/evals',
+      stamp,
+    });
   } finally {
     if (existsSync(link)) unlinkSync(link);
     git(['worktree', 'remove', tree, '--force']);
@@ -70,32 +77,39 @@ function attemptOnce(task: Task, attempt: number): RunRecord {
   }
 }
 
+// Продовження: спроби, уже записані в журнал для цього банку (той самий frozen_at), не повторюємо.
+const existing: EvalLine[] = existsSync(LOG)
+  ? readFileSync(LOG, 'utf8').split(/\r?\n/).filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as EvalLine)
+  : [];
+const done = new Set(existing.map((l) => `${l.task_id}#${l.attempt}#${l.frozen_at}`));
+
 const lines: EvalLine[] = [];
 let stopped = false;
 let first = true;
 
 for (const task of tasks) {
   for (let attempt = 1; attempt <= K && !stopped; attempt += 1) {
+    if (done.has(`${task.id}#${attempt}#${task.frozen_at ?? ''}`)) continue;
     let rec: RunRecord | null = null;
-    for (let retry = 0; retry <= 3; retry += 1) {
+    // 429 «на хвилину»: ОДИН повтор після паузи. Спроба агента сама може надіслати понад 250 тис.
+    // токенів за хвилину (кожен хід — весь контекст заново), тож нескінченні повтори марні:
+    // після другого 429 спроба записується як провалена з exit_status quota.
+    for (let retry = 0; retry <= 1; retry += 1) {
       if (!first) await sleep(PAUSE_S);
       first = false;
       rec = attemptOnce(task, attempt);
       if (rec.exit_status !== 'quota') break;
       if (rec.quota === 'daily') {
-        logStop({ layer: 'harness', limit: 'квота провайдера (429, добова)', task_id: task.id, detail: `evals: спроба ${attempt}`, next: 'прогін evals зупинено; решта спроб не виконана' });
+        logStop({ layer: 'harness', limit: 'квота провайдера (429, добова)', task_id: task.id, detail: `evals: спроба ${attempt}`, next: 'прогін evals зупинено; продовження — тією самою командою після скидання квоти' });
         console.log(`СТОП: добова квота на ${task.id} спроба ${attempt} — прогін evals зупинено`);
         stopped = true;
         break;
       }
-      logStop({ layer: 'task', limit: 'квота провайдера (429, на хвилину)', task_id: task.id, detail: `evals: спроба ${attempt}, повтор ${retry + 1}`, next: 'пауза 65 с і повтор спроби' });
-      console.log(`${task.id} спроба ${attempt}: 429 на хвилину — пауза 65 с і повтор`);
-      await sleep(65);
+      logStop({ layer: 'task', limit: 'квота провайдера (429, на хвилину)', task_id: task.id, detail: `evals: спроба ${attempt}, ${retry === 0 ? 'перша' : 'повторна'} відмова`, next: retry === 0 ? 'пауза 65 с і один повтор' : 'спробу записано як провалену (quota), прогін іде далі' });
+      console.log(`${task.id} спроба ${attempt}: 429 на хвилину${retry === 0 ? ' — пауза 65 с і один повтор' : ' удруге — записую як провал і йду далі'}`);
+      if (retry === 0) await sleep(65);
     }
-    if (stopped || rec === null || rec.exit_status === 'quota') {
-      stopped = true;
-      break;
-    }
+    if (stopped || rec === null) break;
 
     const results = grade({ task, patch: read(rec.artifact_dir, 'patch.diff'), acceptance: rec.acceptance, exitStatus: rec.exit_status });
     const line = {
@@ -123,8 +137,8 @@ for (const task of tasks) {
   if (stopped) break;
 }
 
-console.log(`\nспроб записано: ${lines.length}${stopped ? ' (прогін зупинено квотою — числа неповні)' : ''} · журнал: ${LOG}`);
-for (const r of summarize(lines, K)) {
+console.log(`\nспроб записано зараз: ${lines.length}, усього в журналі: ${existing.length + lines.length}${stopped ? ' (прогін зупинено добовою квотою — продовжте тією самою командою)' : ''} · журнал: ${LOG}`);
+for (const r of summarize([...existing, ...lines], K)) {
   console.log(`${r.bucket.padEnd(10)} задач ${r.tasks} · pass@${K} ${(r.pass_at_k * 100).toFixed(0)}% · pass^${K} ${(r.pass_pow_k * 100).toFixed(0)}%`);
 }
 if (stopped) process.exitCode = 3;
