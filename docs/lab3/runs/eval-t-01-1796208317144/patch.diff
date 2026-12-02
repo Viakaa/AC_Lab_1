@@ -1,0 +1,64 @@
+diff --git a/tests/cite.test.ts b/tests/cite.test.ts
+new file mode 100644
+index 0000000..3a791fa
+--- /dev/null
++++ b/tests/cite.test.ts
+@@ -0,0 +1,58 @@
++import { describe, expect, it } from 'vitest';
++import { citedIds, validateAnswer, toCitation, renderCitation, renderContext } from '../src/rag/cite';
++
++describe('cite.ts', () => {
++  describe('citedIds', () => {
++    it('витягує дві цитати у порядку появи', () => {
++      const answer = 'Текст [doc-01#0001] і ще один [doc-02#0003].';
++      expect(citedIds(answer)).toEqual(['doc-01#0001', 'doc-02#0003']);
++    });
++
++    it('повертає порожній масив, якщо цитат немає', () => {
++      const answer = 'Просто текст без жодних цитат.';
++      expect(citedIds(answer)).toEqual([]);
++    });
++  });
++
++  describe('validateAnswer', () => {
++    const served = [
++      { id: 'doc-01#0001' },
++      { id: 'doc-02#0003' },
++    ];
++
++    it('приймає відповідь із двома дійсними цитатами', () => {
++      const answer = 'Перше твердження [doc-01#0001] та друге твердження [doc-02#0003].';
++      expect(validateAnswer(answer, served)).toEqual([]);
++    });
++
++    it('повертає помилку для відповіді без цитат', () => {
++      const answer = 'Відповідь без цитат.';
++      const problems = validateAnswer(answer, served);
++      expect(problems).toContain('у відповіді немає жодної цитати');
++    });
++
++    it('повертає помилку для цитати на фрагмент, який не було видано', () => {
++      const answer = 'Твердження з невиданим фрагментом [doc-99#9999].';
++      const problems = validateAnswer(answer, served);
++      expect(problems).toContain('цитата [doc-99#9999]: такого фрагмента асистентові не давали');
++    });
++  });
++
++  describe('helpers', () => {
++    const chunk = {
++      id: 'doc-01#0000',
++      docId: 'doc-01',
++      heading: 'Розділ 1',
++      start: 0,
++      end: 100,
++      text: 'Текст.',
++    };
++
++    it('toCitation, renderCitation та renderContext працюють коректно', () => {
++      const cit = toCitation(chunk, 'цитата');
++      expect(cit.chunkId).toBe('doc-01#0000');
++      expect(renderCitation(cit)).toContain('[doc-01#0000]');
++      expect(renderContext([chunk])).toContain('[doc-01#0000]');
++    });
++  });
++});

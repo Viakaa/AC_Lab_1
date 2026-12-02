@@ -37,3 +37,15 @@ export const TASK_RUBRIC: readonly RubricCriterion[] = [
     unknown: 'перелік files порожній, а diff не порожній — порівнювати нема з чим',
   },
 ];
+
+/**
+ * Версії рубрики для калібрування судді (крок 05): v1 — «до» ітерації (вона ж стоїть у брамі verify);
+ * v2 — «після», з прикладами на кожну розбіжність. Обидві лишаються в коді, щоб різницю було видно діфом.
+ */
+const RUBRICS: Readonly<Record<string, readonly RubricCriterion[]>> = { v1: TASK_RUBRIC };
+
+export function rubricFor(version: string): readonly RubricCriterion[] {
+  const r = RUBRICS[version];
+  if (r === undefined) throw new Error(`немає рубрики ${version}; є: ${Object.keys(RUBRICS).join(', ')}`);
+  return r;
+}
