@@ -19,6 +19,14 @@ export interface Task {
   readonly acceptance: readonly string[];
   readonly budget: { readonly max_turns: number; readonly max_usd: number; readonly timeout_s: number };
   readonly files?: readonly string[];
+  // ---- поля evals (крок 04); форма кроку 00 вище не змінюється ----
+  /** еталонна мітка: один ключ на оцінювача, значення — очікуваний результат */
+  readonly label?: Readonly<Record<string, boolean>>;
+  /** звідки задача взялася: тека прогону або причина додавання */
+  readonly source?: string;
+  readonly bucket?: 'regression' | 'new' | 'edge';
+  /** дата заморозки банку, РРРР-ММ-ДД */
+  readonly frozen_at?: string;
 }
 
 export interface AgentResult {

@@ -75,6 +75,54 @@ jobs:
             test-report/**
           if-no-files-found: ignore
 
+  evals:
+    # Регресійна брама evals (крок 04): після зелених тестів. Агент у CI — Gemini CLI,
+    # лише кошик regression і k=1: добова квота безкоштовного ключа одна на всі прогони.
+    # Повні pass@k / pass^k (k=3, усі кошики) рахуються локально — docs/lab3/evals.md.
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: changed
+        name: Чи змінено код харнеса або банк задач відносно main
+        run: |
+          if git diff --name-only origin/main...HEAD | grep -qE '^(src/|scripts/|harness/|docs/lab3/tasks\.jsonl|package)'; then
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=no" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.run == 'no'
+        run: echo "Код харнеса й банк задач відносно main не змінено — агента не запускаю, базовий рівень чинний."
+      - if: steps.changed.outputs.run == 'yes'
+        run: npm i -g @google/gemini-cli@0.71.1
+      - if: steps.changed.outputs.run == 'yes'
+        name: Банк regression, k=1, і брама проти базового рівня
+        timeout-minutes: 25
+        env:
+          EVAL_K: '1'
+          EVAL_BUCKET: regression
+          EVAL_LOG: evals-ci.jsonl
+          EVAL_PAUSE_S: '30'
+          HARNESS_MODEL: gemini-3.1-flash-lite
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          npx tsx scripts/evals/run-evals.ts docs/lab3/tasks.jsonl
+          npx tsx scripts/evals/gate.ts
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: evals
+          path: evals-ci.jsonl
+          if-no-files-found: ignore
+
   build:
     needs: tests
     runs-on: ubuntu-latest

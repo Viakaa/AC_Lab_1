@@ -33,3 +33,5 @@ Thumbs.db
 /runs/
 # Налаштування, які виконавець кладе в робоче дерево прогону (ліміт ходів)
 .gemini/
+# Посилання на node_modules у дереві прогону: на Linux (CI) це symlink, а `node_modules/` збігається лише з текою
+node_modules
