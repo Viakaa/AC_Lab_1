@@ -2,7 +2,7 @@
 
 - Дата: 2026-11-29 · репозиторій: https://github.com/Viakaa/AC_Lab_1
 - Шлях агента: **Gemini CLI**, версія `0.71.1`, модель `gemini-3.1-flash-lite` у прапорці `-m` (відповідає `gemini-3.5-flash-lite` — так записано в `stats` кожного прогону)
-- Чому саме цей: платної підписки Claude і ключа OpenAI в мене немає; ключ Google AI Studio безкоштовний. Альтернатива `opencode + Ollama` теж безкоштовна, але `qwen2.5-coder:7b` на процесорі ноутбука генерує ~9 токенів/с (виміряно в Лаб. 2, `docs/lab2/budget.md`), а харнес ганяє агента десятки разів.
+- Чому саме цей: ключа OpenAI в мене немає; підписка Claude Pro є, але вона для помічника (Claude Code), а не для харнеса; ключ Google AI Studio безкоштовний. Альтернатива `opencode + Ollama` теж безкоштовна, але `qwen2.5-coder:7b` на процесорі ноутбука генерує ~9 токенів/с (виміряно в Лаб. 2, `docs/lab2/budget.md`), а харнес ганяє агента десятки разів.
 - Чому `flash-lite`, а не `gemini-3.5-flash`: перший прогін на `gemini-3.5-flash` отримав `503 This model is currently experiencing high demand` на всіх спробах і зупинився таймаутом (прогін `t-08-1795968884086`).
 - Режим дозволів: `--approval-mode default` + явний перелік у `harness/policy.toml` (`--policy`). Пояснення нижче, розділ 2.
 - Ізоляція: окремий `git worktree` на кожну задачу, команда з `scripts/harness/run-queue.ts`:
