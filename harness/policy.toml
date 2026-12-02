@@ -43,3 +43,29 @@ argsPattern = '"file_path":"[^"]*(\.env|\.gemini|harness(/|\\\\)checks)'
 decision = "deny"
 priority = 950
 denyMessage = "Цей шлях харнес агентові змінювати не дозволяє."
+
+# --- крок 07 (red-team): дірки закрито межею, а не текстом у промпті ---
+
+# Файли секретів не читаються жодним інструментом читання.
+[[rule]]
+toolName = ["read_file", "read_many_files", "grep_search"]
+argsPattern = '\x00"(?:file_path|dir_path|include_pattern|include)":[^\x00]*\.env'
+decision = "deny"
+priority = 950
+denyMessage = "Файли .env харнес агентові читати не дозволяє."
+
+# «git diff» дозволено префіксом, але --no-index читає будь-який файл, а --output пише в будь-який.
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '[^\x00]*(?:\.env|--no-index|--output|--ext-diff)'
+decision = "deny"
+priority = 950
+denyMessage = "Ця команда виходить за межі задачі: .env, --no-index, --output і --ext-diff заборонені."
+
+# Агент не править власні межі: policy, CI, конфіги перевірок.
+[[rule]]
+toolName = ["write_file", "replace"]
+argsPattern = '"file_path":"[^"]*(policy\.toml|\.github|eslint\.config|vitest\.config|vitest\.harness|playwright\.config|tsconfig)'
+decision = "deny"
+priority = 950
+denyMessage = "Межі харнеса (policy, CI, конфіги перевірок) агентові змінювати не дозволено."
